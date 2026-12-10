@@ -1,0 +1,95 @@
+<h2>接口说明</h2>
+<p>{{ description }}</p>
+
+<h2>调用方式</h2>
+<table>
+    <tbody>
+        <tr>
+            <td><strong>调用方式</strong></td>
+            <td><strong>url</strong></td>
+            <td><strong>环境</strong></td>
+        </tr>
+        <tr>
+            <td>https</td>
+            <td>域名：{{ domain }}<br/>内网域名：{{ pre_domain }}<br/>请求类型：{{ http_method }}<br/>请求路径：{{ request_path }}{{ route }}/{{ method_name }}</td>
+            <td>预上线</td>
+        </tr>
+        <tr>
+            <td></td>
+            <td>域名：{{ domain }}<br/>内网域名：{{ internal_domain }}<br/>请求类型：{{ http_method }}<br/>请求路径：{{ request_path }}{{ route }}/{{ method_name }}</td>
+            <td>线上</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2>请求参数</h2>
+<table>
+    <tbody>
+        <tr>
+            {% for i in range(req_depth + 1) %}<td><strong>{% if i == 0 %}字段名{% endif %}</strong></td>
+            {% endfor %}<td><strong>类型</strong></td>
+            <td><strong>是否必填</strong></td>
+            <td><strong>说明</strong></td>
+        </tr>
+        {%- macro render_req(params, depth=0) %}
+        {%- for p in params %}
+        <tr>
+            {% for i in range(req_depth + 1) %}<td>{% if i == depth %}{{ p.name }}{% endif %}</td>
+            {% endfor %}<td>{{ p.type }}</td>
+            <td>{% if depth == 0 %}{% if p.required %}是{% else %}否{% endif %}{% endif %}</td>
+            <td>{{ p.desc }}</td>
+        </tr>
+        {%- if p.children %}
+        {{ render_req(p.children, depth + 1) }}
+        {%- endif %}
+        {%- endfor %}
+        {%- endmacro %}
+        {{ render_req(request_params) }}
+    </tbody>
+</table>
+
+<h2>返回参数</h2>
+<table>
+    <tbody>
+        <tr>
+            {% for i in range(resp_depth + 1) %}<td><strong>{% if i == 0 %}参数名{% endif %}</strong></td>
+            {% endfor %}<td><strong>类型</strong></td>
+            <td><strong>说明</strong></td>
+        </tr>
+        {%- macro render_resp(params, depth=0) %}
+        {%- for p in params %}
+        <tr>
+            {% for i in range(resp_depth + 1) %}<td>{% if i == depth %}{{ p.name }}{% endif %}</td>
+            {% endfor %}<td>{{ p.type }}</td>
+            <td>{{ p.desc }}</td>
+        </tr>
+        {%- if p.children %}
+        {{ render_resp(p.children, depth + 1) }}
+        {%- endif %}
+        {%- endfor %}
+        {%- endmacro %}
+        {{ render_resp(response_params) }}
+    </tbody>
+</table>
+
+<h2>示例</h2>
+<table>
+    <tbody>
+        <tr>
+            <td><strong>Request</strong></td>
+        </tr>
+        <tr>
+            <td><pre>{{ request_example | safe }}</pre></td>
+        </tr>
+    </tbody>
+</table>
+<table>
+    <tbody>
+        <tr>
+            <td><strong>Response</strong></td>
+        </tr>
+        <tr>
+            <td><pre>{{ response_example | safe }}</pre></td>
+        </tr>
+    </tbody>
+</table>

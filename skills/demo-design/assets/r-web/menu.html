@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>r-web 风格 demo — 菜单导航</title>
+<style>
+  /* ===== r-web design tokens ===== */
+  :root {
+    --r-primary: #ff3c4e;
+    --r-primary-hover: #eb2636;
+    --r-primary-active: #b80018;
+    --r-primary-disabled: #f5b3bb;
+    --r-primary-bg-05: rgba(255, 60, 78, 0.05);
+    --r-primary-bg-10: rgba(255, 60, 78, 0.1);
+    --r-primary-bg-12: rgba(255, 60, 78, 0.12);
+    --r-primary-soft: #ffebed;
+    --r-primary-border-20: rgba(255, 60, 78, 0.2);
+    --r-sort-active: #ffeeef;
+
+    --r-b1: #222222;
+    --r-b2: #4e5366;
+    --r-b3: #9399ad;
+    --r-b4: #a6acbf;
+    --r-b6: #c5cad9;
+    --r-b7: #d5d9e5;
+    --r-b8: #e4e7f2;
+    --r-line: #e4e7f2;
+    --r-b10: #f2f3f7;
+
+    --r-danger: #fa5555;
+    --r-warning: #fa6419;
+    --r-success: #00bf9f;
+    --r-tooltip-bg: rgb(0 0 0 / 75%);
+
+    --r-page-bg: #f4f4f8;
+    --r-hover-bg: #f5f7fa;
+    --r-card-bg: #ffffff;
+    --r-thead-bg: #f2f3f7;
+
+    --r-radius-panel: 16px;
+    --r-radius: 8px;
+    --r-radius-sm: 4px;
+    --r-shadow-panel: 0 0 20px 0 rgba(173, 182, 216, 0.3);
+    --r-shadow-pop: 0 4px 24px rgba(0, 0, 0, 0.08);
+    --r-shadow-dialog: 0 4px 20px 0 rgb(0 0 0 / 15%);
+  }
+
+  * { box-sizing: border-box; }
+
+  /* display 规则（flex/grid）会覆盖 hidden 属性，必须显式兜底 */
+  [hidden] { display: none !important; }
+
+  body {
+    margin: 0;
+    min-width: 1280px;
+    font-family: PingFang SC, Hiragino Sans GB, Microsoft YaHei, Arial, sans-serif;
+    font-size: 13px;
+    color: var(--r-b1);
+    background: var(--r-page-bg);
+  }
+
+  /* ===== 顶栏（纯 HTML 菜单） ===== */
+  .app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 auto;
+    width: 1200px;
+    height: 56px;
+  }
+  .app-header-wrapper {
+    border-bottom: 1px solid #f0f0f0;
+    height: 56px;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+  }
+  .app-header__logo {
+    flex-shrink: 0;
+    height: 40px;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--r-primary);
+    line-height: 40px;
+    text-decoration: none;
+  }
+  .app-header__main { display: flex; align-items: center; flex: 1; min-width: 0; height: 100%; }
+
+  .app-header__nav { display: flex; align-items: center; margin-left: 80px; height: 100%; }
+  .app-header__item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-right: 40px;
+    height: 100%;
+    font-size: 16px;
+    color: var(--r-b1);
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  .app-header__item:last-child { margin-right: 0; }
+  .app-header__item:hover,
+  .app-header__item.is-active { font-weight: 600; color: var(--r-primary); }
+  /* 居中 24px 短下划线（替代 AntD 整条下划线） */
+  .app-header__item::before {
+    position: absolute;
+    right: 0;
+    bottom: 8px;
+    left: 0;
+    height: 2px;
+    background: linear-gradient(
+      90deg,
+      transparent calc(50% - 12px),
+      var(--r-primary) calc(50% - 12px),
+      var(--r-primary) calc(50% + 12px),
+      transparent calc(50% + 12px)
+    );
+    content: '';
+    opacity: 0;
+    transition: opacity 0.3s cubic-bezier(0.645, 0.045, 0.355, 1);
+  }
+  .app-header__item:hover::before,
+  .app-header__item.is-active::before { opacity: 1; }
+  .app-header__item-caret { margin-left: 2px; font-size: 10px; }
+
+  .app-header__right { display: flex; flex-shrink: 0; align-items: center; gap: 20px; }
+  .app-header__message { position: relative; font-size: 16px; color: var(--r-b2); cursor: pointer; }
+  .app-header__message:hover { color: var(--r-primary); }
+  .app-header__dot {
+    position: absolute;
+    top: -1px;
+    right: -3px;
+    border-radius: 50%;
+    width: 6px;
+    height: 6px;
+    background: var(--r-danger);
+  }
+  .app-header__user { display: flex; align-items: center; height: 40px; color: var(--r-b2); cursor: pointer; }
+  .app-header__avatar { border-radius: 50%; width: 20px; height: 20px; background: var(--r-b8); }
+  .app-header__name {
+    overflow: hidden;
+    margin-left: 8px;
+    max-width: 120px;
+    font-size: 14px;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .app-header__caret { margin-left: 4px; width: 12px; font-size: 10px; color: var(--r-b3); }
+
+  /* ===== 顶部提示条 ===== */
+  .app-header-tip {
+    display: flex;
+    align-items: center;
+    margin: 0 auto -4px;
+    border: 1px solid #ffdadd;
+    border-radius: 12px;
+    padding: 0 12px;
+    width: 1197px;
+    height: 48px;
+    font-size: 13px;
+    color: var(--r-primary);
+    background: #fff4f4;
+    transform: translateY(16px);
+  }
+  .app-header-tip__icon { flex-shrink: 0; margin-right: 8px; font-size: 16px; }
+
+  /* ===== 页面容器 ===== */
+  .app-container {
+    position: relative;
+    margin: 20px auto 0;
+    width: 1200px;
+    min-height: 600px;
+  }
+
+  /* ===== 卡片 ===== */
+  .app-card {
+    margin-bottom: 16px;
+    border-radius: var(--r-radius-panel);
+    padding: 24px 32px;
+    background: #fff;
+    box-shadow: var(--r-shadow-panel);
+  }
+  .app-card__title {
+    position: relative;
+    margin-bottom: 4px;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--r-b1);
+    line-height: 25px;
+  }
+  /* 3px 竖条标题（RecommendReport 既有做法） */
+  .app-card__title::before {
+    position: absolute;
+    top: 4px;
+    left: -11px;
+    border-radius: 2px;
+    width: 3px;
+    height: 16px;
+    background: var(--r-primary);
+    content: ' ';
+  }
+  .app-card__desc { margin-bottom: 16px; font-size: 13px; color: var(--r-b3); }
+  .app-card__block { margin-top: 24px; }
+  .app-card__block:first-of-type { margin-top: 0; }
+  .app-card__block-title { margin-bottom: 12px; font-size: 14px; font-weight: 500; color: var(--r-b2); }
+
+  .app-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+
+  /* ===== 色板 ===== */
+  .app-palette { display: flex; flex-wrap: wrap; gap: 12px; }
+  .app-swatch { width: 116px; }
+  .app-swatch__chip { border: 1px solid var(--r-b8); border-radius: var(--r-radius); height: 48px; }
+  .app-swatch__name { margin-top: 6px; font-size: 12px; color: var(--r-b2); }
+  .app-swatch__hex { font-size: 12px; color: var(--r-b3); }
+
+  /* ===== 按钮 ===== */
+  .ant-btn {
+    border: 1px solid transparent;
+    border-radius: var(--r-radius);
+    padding: 0 16px;
+    height: 36px;
+    font-size: 14px;
+    line-height: 34px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .ant-btn--sm { padding: 0 12px; height: 28px; border-radius: 6px; font-size: 13px; line-height: 26px; }
+  .ant-btn--primary { border-color: var(--r-primary); color: #fff; background: var(--r-primary); }
+  .ant-btn--primary:hover { border-color: var(--r-primary-hover); background: var(--r-primary-hover); }
+  .ant-btn--primary:active { border-color: var(--r-primary-active); background: var(--r-primary-active); }
+  .ant-btn--primary[disabled] { border-color: var(--r-primary-disabled); background: var(--r-primary-disabled); cursor: not-allowed; }
+  .ant-btn--default { border-color: var(--r-b7); color: var(--r-b2); background: #fff; }
+  .ant-btn--default:hover { border-color: var(--r-primary); color: var(--r-primary); }
+  .ant-btn--plain { border-color: transparent; color: var(--r-primary); background: var(--r-primary-bg-10); }
+  .ant-btn--plain:hover { color: var(--r-primary-hover); background: var(--r-primary-bg-05); }
+  .ant-btn--warm { border-color: transparent; color: var(--r-primary); background: #fff4ef; }
+  .ant-btn--warm:hover { background: var(--r-primary-soft); }
+  .ant-btn--text { border-color: transparent; padding: 0; height: auto; color: var(--r-primary); background: transparent; line-height: 1.4; }
+  .ant-btn--text:hover { color: var(--r-primary-hover); }
+
+  /* ===== 表单 ===== */
+  .ant-input, .app-textarea {
+    border: 1px solid var(--r-b7);
+    border-radius: var(--r-radius);
+    padding: 0 12px;
+    height: 36px;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--r-b1);
+    background: #fff;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .ant-input { width: 280px; }
+  /* 下拉选择器（form.md §1：36px / 8px / 14px；§2：下拉 hover 边框用主色） */
+  .ant-select { display: inline-block; width: 180px; }
+  .ant-select-selector {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border: 1px solid var(--r-b7);
+    border-radius: var(--r-radius);
+    padding: 0 12px;
+    height: 36px;
+    font-size: 14px;
+    color: var(--r-b1);
+    background: #fff;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .ant-select:hover .ant-select-selector { border-color: var(--r-primary); }
+  .ant-select-arrow { width: 0; height: 0; border-top: 5px solid var(--r-b3); border-right: 4px solid transparent; border-left: 4px solid transparent; }
+  .app-textarea { padding: 10px 12px; width: 420px; height: 88px; resize: none; }
+  .ant-input:hover, .app-textarea:hover { border-color: var(--r-b6); }
+  .ant-input:focus, .app-textarea:focus { border-color: var(--r-primary); box-shadow: none; }
+  .ant-input::placeholder, .app-textarea::placeholder { font-weight: 400; color: var(--r-b4); }
+  .ant-input[disabled] { border-color: var(--r-b8); color: var(--r-b4); background: var(--r-hover-bg); cursor: not-allowed; }
+
+  .app-field { display: flex; align-items: center; margin-bottom: 16px; }
+  .app-field:last-child { margin-bottom: 0; }
+  .app-field__label { flex-shrink: 0; width: 70px; font-size: 14px; color: var(--r-b1); }
+  .app-field__label--required::before { margin-right: 4px; color: var(--r-primary); content: '*'; }
+  .app-field__error { margin-top: 4px; font-size: 12px; color: var(--r-warning); }
+
+  .app-check, .app-radio { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--r-b1); cursor: pointer; }
+  .app-check__box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--r-b7);
+    border-radius: 2px;
+    width: 16px;
+    height: 16px;
+    font-size: 11px;
+    color: #fff;
+    background: #fff;
+  }
+  .app-check.is-checked .app-check__box { border-color: var(--r-primary); background: var(--r-primary); }
+  .app-radio__dot {
+    display: inline-block;
+    border: 1px solid var(--r-b7);
+    border-radius: 50%;
+    width: 16px;
+    height: 16px;
+    background: #fff;
+  }
+  .app-radio.is-checked .app-radio__dot { border: 5px solid var(--r-primary); }
+  .app-radio-button {
+    border: 1px solid var(--r-b7);
+    border-radius: var(--r-radius);
+    padding: 0 16px;
+    height: 36px;
+    font-size: 14px;
+    color: var(--r-b2);
+    background: #fff;
+    line-height: 34px;
+  }
+  .app-radio-button.is-checked { border-color: var(--r-primary); color: var(--r-primary); background: var(--r-primary-soft); }
+
+  .app-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .app-chip {
+    display: inline-flex;
+    align-items: center;
+    border-radius: var(--r-radius-sm);
+    padding: 0 8px;
+    height: 24px;
+    font-size: 13px;
+    color: var(--r-b2);
+    background: var(--r-b10);
+  }
+  .app-chip__close { margin-left: 8px; color: var(--r-b3); cursor: pointer; }
+  .app-chip__close:hover { color: var(--r-primary); }
+
+  .app-sort-bar { display: flex; align-items: center; gap: 4px; }
+  .app-sort-bar__item { border-radius: var(--r-radius-sm); padding: 4px 10px; font-size: 13px; color: var(--r-b2); cursor: pointer; }
+  .app-sort-bar__item.is-active { color: var(--r-primary); background: var(--r-sort-active); }
+
+  .app-banner {
+    border-radius: var(--r-radius);
+    padding: 8px 12px;
+    font-size: 13px;
+    color: var(--r-primary);
+    background: linear-gradient(90deg, #fdf2f3 0%, #fff 100%);
+  }
+
+  /* ===== 表格 ===== */
+  .ant-table { overflow: hidden; border: 1px solid var(--r-b8); border-radius: 10px; }
+  .ant-table table { border-collapse: separate; border-spacing: 0; width: 100%; }
+  .ant-table th {
+    padding: 0 16px;
+    height: 40px;
+    font-size: 12px;
+    font-weight: 400;
+    text-align: left;
+    color: var(--r-b2);
+    background: var(--r-thead-bg);
+  }
+  .ant-table th:first-child { border-radius: 12px 0 0; }
+  .ant-table th:last-child { border-radius: 0 12px 0 0; }
+  .ant-table td {
+    border-top: 1px solid var(--r-line);
+    padding: 8px 16px;
+    font-size: 14px;
+    color: var(--r-b1);
+  }
+  .ant-table tbody tr:hover td { background: var(--r-hover-bg); }
+  .ant-table tbody tr.is-selected td { background: var(--r-primary-bg-12); }
+  .ant-table__actions { display: flex; align-items: center; gap: 8px; }
+  .ant-table__divider { width: 1px; height: 12px; background: var(--r-line); }
+
+  .ant-tag { display: inline-block; border-radius: var(--r-radius-sm); padding: 0 8px; height: 24px; font-size: 13px; color: var(--r-b2); background: var(--r-b10); line-height: 24px; }
+  .ant-tag--primary { color: var(--r-primary); background: var(--r-primary-soft); }
+  .ant-tag--success { color: var(--r-success); background: rgba(0, 191, 159, 0.1); }
+  .ant-tag--warning { color: var(--r-warning); background: rgba(250, 100, 25, 0.1); }
+
+  /* ===== 分页 ===== */
+  .app-resume-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; margin-top: 28px; margin-bottom: 39px; gap: 4px; font-size: 13px; }
+  .ant-pagination__sizes { order: -1; margin-right: 8px; }
+  .ant-pagination__sizes .ant-select { width: 100px; }
+  .ant-pagination__sizes .ant-select-selector { border-radius: var(--r-radius); padding: 0 12px; height: 28px; font-size: 13px; }
+  .ant-pagination__item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: var(--r-radius);
+    min-width: 28px;
+    height: 28px;
+    font-size: 13px;
+    color: var(--r-b3);
+    background: transparent;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  .ant-pagination__item:hover { color: var(--r-primary); }
+  .ant-pagination__item.is-active { color: #fff; background: var(--r-primary); }
+  .ant-pagination__item.is-active:hover { color: #fff; }
+  .ant-pagination__item[disabled] { color: rgba(147, 153, 173, 0.35); cursor: not-allowed; }
+  .ant-pagination__jumper { order: 100; margin-left: 4px; font-size: 13px; white-space: nowrap; color: var(--r-b3); }
+  .ant-pagination__jumper input {
+    margin: 0 8px;
+    border: 1px solid var(--r-b7);
+    border-radius: var(--r-radius);
+    padding: 0 12px;
+    width: 56px;
+    height: 28px;
+    font-size: 13px;
+    text-align: center;
+    color: var(--r-b1);
+    background: #fff;
+    outline: none;
+  }
+  .ant-pagination__jumper input:focus { border-color: var(--r-primary); box-shadow: none; }
+
+  /* ===== 弹窗 ===== */
+  .ant-dialog-mask { display: flex; align-items: flex-start; justify-content: center; padding: 40px 0; background: rgba(0, 0, 0, 0.02); }
+  .ant-dialog {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--r-radius-panel);
+    width: 480px;
+    background: #fff;
+    box-shadow: var(--r-shadow-dialog);
+  }
+  .ant-dialog__header {
+    display: flex;
+    align-items: center;
+    border-bottom: none;
+    padding: 24px 24px 0;
+    height: 70px;
+    background: linear-gradient(180deg, #ffeaec 0%, #fff 99%), #fff;
+  }
+  .ant-dialog__title { font-size: 16px; font-weight: 600; color: var(--r-b1); line-height: 24px; }
+  .ant-dialog__close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: none;
+    width: 40px;
+    height: 40px;
+    font-size: 16px;
+    color: #939393;
+    background: transparent;
+    cursor: pointer;
+  }
+  .ant-dialog__close:hover { color: var(--r-primary); }
+  .ant-dialog__body { padding: 18px 24px 24px; font-size: 14px; }
+  .ant-dialog__row { display: flex; align-items: center; margin-bottom: 16px; font-size: 14px; line-height: 22px; }
+  .ant-dialog__row:last-child { margin-bottom: 0; }
+  .ant-dialog__label { flex-shrink: 0; width: 70px; font-size: 14px; color: var(--r-b1); }
+  .ant-dialog__value { font-size: 14px; color: var(--r-b1); }
+  .ant-dialog__desc { margin: 0 0 16px; font-size: 14px; color: var(--r-b2); line-height: 22px; }
+  .ant-dialog__hint { margin: 0; font-size: 14px; color: var(--r-b2); line-height: 22px; }
+  .ant-dialog__highlight { font-weight: 500; color: var(--r-primary); }
+  .ant-dialog__footer { display: flex; justify-content: flex-end; margin-top: 40px; gap: 12px; }
+
+  /* ===== 气泡与提示（Ant Design Vue 默认渲染值，工程仅覆写 message z-index） ===== */
+  .ant-tooltip {
+    display: inline-block;
+    max-width: 250px;
+    min-height: 32px;
+    border-radius: 2px;
+    padding: 6px 8px;
+    font-size: 14px;
+    color: #fff;
+    background: var(--r-tooltip-bg);
+    box-shadow: 0 3px 6px -4px rgb(0 0 0 / 12%), 0 6px 16px 0 rgb(0 0 0 / 8%), 0 9px 28px 8px rgb(0 0 0 / 5%);
+  }
+  .ant-message {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 2px;
+    padding: 10px 16px;
+    font-size: 14px;
+    color: rgb(0 0 0 / 85%);
+    background: #fff;
+    box-shadow: 0 3px 6px -4px rgb(0 0 0 / 12%), 0 6px 16px 0 rgb(0 0 0 / 8%), 0 9px 28px 8px rgb(0 0 0 / 5%);
+  }
+  .ant-message__icon { margin-right: 8px; font-size: 16px; position: relative; top: 1px; }
+  .ant-message--success .ant-message__icon { color: #52c41a; }
+  .ant-message--warning .ant-message__icon { color: #faad14; }
+  .ant-message--error .ant-message__icon { color: #ff4d4f; }
+  .ant-message--info .ant-message__icon { color: #1890ff; }
+
+  /* ===== 右侧浮动工具栏 ===== */
+  .global-right-toolbar {
+    position: fixed;
+    top: 50%;
+    right: 12px;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border: 1px solid var(--r-line);
+    border-radius: 24px;
+    padding: 14px 10px;
+    width: 48px;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 2px 8px 0 rgba(0, 51, 153, 0.1);
+    transform: translateY(-50%);
+  }
+  .global-right-toolbar__btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    padding: 0 4px;
+    width: 28px;
+    height: 20px;
+    font-size: 16px;
+    color: var(--r-b2);
+    background: transparent;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  .global-right-toolbar__btn:hover { color: var(--r-primary); }
+  .global-right-toolbar__divider { display: block; margin: 14px 0; width: 28px; height: 1px; background: var(--r-line); }
+</style>
+</head>
+<body>
+
+<!-- ===== 顶栏：纯 HTML 菜单 ===== -->
+<div class="app-header-wrapper">
+  <header class="app-header">
+    <a class="app-header__logo" href="#">智联卓聘</a>
+
+    <div class="app-header__main">
+      <nav class="app-header__nav" id="topNav">
+        <span class="app-header__item is-active" data-menu="recommend">推荐简历</span>
+        <span class="app-header__item" data-menu="search">人才搜索</span>
+        <span class="app-header__item" data-menu="order">订单管理</span>
+        <span class="app-header__item" data-menu="order-manage">订单管理 V2 <span class="app-header__item-caret">▾</span></span>
+        <span class="app-header__item" data-menu="report">推荐报告</span>
+        <span class="app-header__item" data-menu="personal">个人中心</span>
+      </nav>
+    </div>
+
+    <div class="app-header__right">
+      <div class="app-header__message">🔔<span class="app-header__dot"></span></div>
+      <div class="app-header__user">
+        <span class="app-header__avatar"></span>
+        <span class="app-header__name">张明 · 客户经理</span>
+        <span class="app-header__caret">▾</span>
+      </div>
+    </div>
+  </header>
+</div>
+
+<!-- ===== 顶部提示条 ===== -->
+<div class="app-header-tip">
+  <span class="app-header-tip__icon">ⓘ</span>
+  当前账号剩余简历下载权益 <b style="margin:0 4px">12</b> 份，有效期至 2026-12-31。
+</div>
+
+<div class="app-container">
+
+  <!-- ===== 色板 ===== -->
+  <div class="app-card">
+    <div class="app-card__title">色板</div>
+    <div class="app-card__desc">新版 token：主色 #FF3C4E（迁移期统一取值）+ 中性色阶 + 语义色。存量 #DD001B 仅历史页面残留。</div>
+    <div class="app-palette">
+      <div class="app-swatch"><div class="app-swatch__chip" style="background:#ff3c4e"></div><div class="app-swatch__name">主色</div><div class="app-swatch__hex">#FF3C4E</div></div>
+      <div class="app-swatch"><div class="app-swatch__chip" style="background:#eb2636"></div><div class="app-swatch__name">hover</div><div class="app-swatch__hex">#EB2636</div></div>
+      <div class="app-swatch"><div class="app-swatch__chip" style="background:#b80018"></div><div class="app-swatch__name">active</div><div class="app-swatch__hex">#B80018</div></div>
+      <div class="app-swatch"><div class="app-swatch__chip" style="background:#f5b3bb"></div><div class="app-swatch__name">disabled</div><div class="app-swatch__hex">#F5B3BB</div></div>
+      <div class="app-swatch"><div class="app-swatch__chip" style="background:#ffebed"></div><div class="app-swatch__name">选中浅底</div><div class="app-swatch__hex">#FFEBED</div></div>
+      <div class="app-swatch"><div class="app-swatch__chip" style="background:#ffeeef"></div><div class="app-swatch__name">排序激活底</div><div class="app-swatch__hex">#FFEEEF</div></div>
+      <div class="app-swatch"><div class="app-swatch__chip" style="background:#222222"></div><div class="app-swatch__name">标题</div><div class="app-swatch__hex">#222222</div></div>
+      <div class="app-swatch"><div class="app-swatch__chip" style="background:#4e5366"></div><div class="app-swatch__name">正文</div><div class="app-swatch__hex">#4E5366</div></div>
+      <div class="app-swatch"><div class="app-swatch__chip" style="background:#9399ad"></div><div class="app-swatch__name">辅助</div><div class="app-swatch__hex">#9399AD</div></div>
+      <div class="app-swatch"><div class="app-swatch__chip" style="background:#a6acbf"></div><div class="app-swatch__name">占位</div><div class="app-swatch__hex">#A6ACBF</div></div>
+      <div class="app-swatch"><div class="app-swatch__chip" style="background:#d5d9e5"></div><div class="app-swatch__name">输入描边</div><div class="app-swatch__hex">#D5D9E5</div></div>
+      <div class="app-swatch"><div class="app-swatch__chip" style="background:#e4e7f2"></div><div class="app-swatch__name">分割线</div><div class="app-swatch__hex">#E4E7F2</div></div>
+      <div class="app-swatch"><div class="app-swatch__chip" style="background:#f2f3f7"></div><div class="app-swatch__name">标签底 / 表头</div><div class="app-swatch__hex">#F2F3F7</div></div>
+      <div class="app-swatch"><div class="app-swatch__chip" style="background:#f5f7fa"></div><div class="app-swatch__name">悬浮底</div><div class="app-swatch__hex">#F5F7FA</div></div>
+      <div class="app-swatch"><div class="app-swatch__chip" style="background:#f4f4f8"></div><div class="app-swatch__name">页面底</div><div class="app-swatch__hex">#F4F4F8</div></div>
+      <div class="app-swatch"><div class="app-swatch__chip" style="background:#fa6419"></div><div class="app-swatch__name">错误</div><div class="app-swatch__hex">#FA6419</div></div>
+      <div class="app-swatch"><div class="app-swatch__chip" style="background:#00bf9f"></div><div class="app-swatch__name">成功</div><div class="app-swatch__hex">#00BF9F</div></div>
+      <div class="app-swatch"><div class="app-swatch__chip" style="background:rgb(0 0 0 / 75%)"></div><div class="app-swatch__name">tooltip 底</div><div class="app-swatch__hex">rgb(0 0 0 / 75%)</div></div>
+    </div>
+  </div>
+
+  <!-- ===== 按钮 ===== -->
+  <div class="app-card">
+    <div class="app-card__title">按钮</div>
+    <div class="app-card__desc">圆角 8px；默认高 36px、小号 28px（圆角 6px）；主按钮无阴影无文字阴影。</div>
+    <div class="app-row">
+      <button class="ant-btn ant-btn--primary">主按钮</button>
+      <button class="ant-btn ant-btn--default">次按钮</button>
+      <button class="ant-btn ant-btn--plain">浅底按钮</button>
+      <button class="ant-btn ant-btn--warm">暖底按钮</button>
+      <button class="ant-btn ant-btn--text">文字按钮</button>
+      <button class="ant-btn ant-btn--primary" disabled>禁用</button>
+      <button class="ant-btn ant-btn--default ant-btn--sm">小号按钮</button>
+    </div>
+  </div>
+
+  <!-- ===== 表单 ===== -->
+  <div class="app-card">
+    <div class="app-card__title">表单</div>
+    <div class="app-card__desc">控件高 36px / 圆角 8px；聚焦仅边框变 #FF3C4E，统一关闭聚焦阴影。</div>
+
+    <div class="app-card__block">
+      <div class="app-card__block-title">输入控件</div>
+      <div class="app-field">
+        <span class="app-field__label app-field__label--required">关键词</span>
+        <input class="ant-input" placeholder="请输入关键词">
+      </div>
+      <div class="app-field">
+        <span class="app-field__label">城市</span>
+        <div class="ant-select">
+          <div class="ant-select-selector">
+            <span class="ant-select-selection-item">全部城市</span>
+            <span class="ant-select-arrow"></span>
+          </div>
+        </div>
+      </div>
+      <div class="app-field">
+        <span class="app-field__label">备注</span>
+        <textarea class="app-textarea" placeholder="最多输入 200 字"></textarea>
+      </div>
+      <div class="app-field" style="align-items:flex-start">
+        <span class="app-field__label">异常态</span>
+        <div>
+          <input class="ant-input" style="border-color:#ff3c4e" value="13700000000">
+          <div class="app-field__error">手机号格式不正确</div>
+        </div>
+      </div>
+      <div class="app-field">
+        <span class="app-field__label">禁用</span>
+        <input class="ant-input" disabled value="不可编辑">
+      </div>
+    </div>
+
+    <div class="app-card__block">
+      <div class="app-card__block-title">选择控件</div>
+      <div class="app-row">
+        <label class="app-check is-checked"><span class="app-check__box">✓</span>已选中</label>
+        <label class="app-check"><span class="app-check__box"></span>未选中</label>
+        <label class="app-radio is-checked"><span class="app-radio__dot"></span>单选选中</label>
+        <label class="app-radio"><span class="app-radio__dot"></span>单选未选中</label>
+        <span class="app-radio-button is-checked">按钮选中</span>
+        <span class="app-radio-button">按钮未选</span>
+      </div>
+      <div class="app-row" style="margin-top:12px">
+        <span class="ant-tag">默认标签</span>
+        <span class="ant-tag ant-tag--primary">主色标签</span>
+        <span class="ant-tag ant-tag--success">成功</span>
+        <span class="ant-tag ant-tag--warning">警告</span>
+        <span class="app-chip">3–5 年经验<span class="app-chip__close">✕</span></span>
+        <span class="app-chip">本科及以上<span class="app-chip__close">✕</span></span>
+      </div>
+    </div>
+
+    <div class="app-card__block">
+      <div class="app-card__block-title">筛选工具栏</div>
+      <div class="app-row" style="justify-content:space-between">
+        <div class="app-sort-bar">
+          <span class="app-sort-bar__item is-active">最近活跃</span>
+          <span class="app-sort-bar__item">推荐度</span>
+          <span class="app-sort-bar__item">期望薪资</span>
+        </div>
+        <div class="app-sort-bar__item">共 128 人</div>
+      </div>
+      <div class="app-banner" style="margin-top:12px">该职位已推荐 8 人，继续推荐前请确认候选人查重结果。</div>
+    </div>
+  </div>
+
+  <!-- ===== 表格 ===== -->
+  <div class="app-card">
+    <div class="app-card__title">表格</div>
+    <div class="app-card__desc">表头高 40px / 字号 12px / 底 #F2F3F7 / 文字 #4E5366；表体 14px；外框 1px #E4E7F2、圆角 10px。</div>
+    <div class="ant-table">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:180px">候选人</th>
+            <th>期望职位</th>
+            <th style="width:90px">经验</th>
+            <th style="width:90px">学历</th>
+            <th style="width:110px">状态</th>
+            <th style="width:140px">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="is-selected">
+            <td>李伟</td>
+            <td>高级 Java 开发工程师</td>
+            <td>5 年</td>
+            <td>本科</td>
+            <td><span class="ant-tag ant-tag--primary">已推荐</span></td>
+            <td>
+              <div class="ant-table__actions">
+                <button class="ant-btn ant-btn--text">查看</button>
+                <span class="ant-table__divider"></span>
+                <button class="ant-btn ant-btn--text">沟通</button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>王芳</td>
+            <td>产品经理</td>
+            <td>8 年</td>
+            <td>硕士</td>
+            <td><span class="ant-tag ant-tag--success">已入职</span></td>
+            <td>
+              <div class="ant-table__actions">
+                <button class="ant-btn ant-btn--text">查看</button>
+                <span class="ant-table__divider"></span>
+                <button class="ant-btn ant-btn--text">沟通</button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>赵强</td>
+            <td>前端开发工程师</td>
+            <td>3 年</td>
+            <td>本科</td>
+            <td><span class="ant-tag ant-tag--warning">待跟进</span></td>
+            <td>
+              <div class="ant-table__actions">
+                <button class="ant-btn ant-btn--text">查看</button>
+                <span class="ant-table__divider"></span>
+                <button class="ant-btn ant-btn--text">沟通</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ===== 分页 ===== -->
+    <div class="app-resume-pagination">
+      <div class="ant-pagination__sizes">
+        <div class="ant-select">
+          <div class="ant-select-selector">
+            <span class="ant-select-selection-item">20 条/页</span>
+            <span class="ant-select-arrow"></span>
+          </div>
+        </div>
+      </div>
+      <button class="ant-pagination__item" disabled>‹</button>
+      <button class="ant-pagination__item is-active">1</button>
+      <button class="ant-pagination__item">2</button>
+      <button class="ant-pagination__item">3</button>
+      <button class="ant-pagination__item">4</button>
+      <button class="ant-pagination__item">…</button>
+      <button class="ant-pagination__item">12</button>
+      <button class="ant-pagination__item">›</button>
+      <span class="ant-pagination__jumper">跳至<input value="1">页</span>
+    </div>
+  </div>
+
+  <!-- ===== 弹窗 ===== -->
+  <div class="app-card">
+    <div class="app-card__title">弹窗</div>
+    <div class="app-card__desc">圆角 16px；标题栏高 70px、渐变 linear-gradient(180deg, #FFEAEC 0%, #FFF 99%)；标题 16px/600/#222；关闭按钮点击区 40×40。</div>
+    <div class="ant-dialog-mask">
+      <div class="ant-dialog">
+        <div class="ant-dialog__header">
+          <span class="ant-dialog__title">保存检索条件</span>
+          <button class="ant-dialog__close">✕</button>
+        </div>
+        <div class="ant-dialog__body">
+          <p class="ant-dialog__desc">保存后可在「我的检索条件」中快速复用本次筛选条件。</p>
+          <div class="ant-dialog__row">
+            <span class="ant-dialog__label">条件名称</span>
+            <input class="ant-input" style="flex:1" placeholder="请输入条件名称">
+          </div>
+          <div class="ant-dialog__row">
+            <span class="ant-dialog__label">命中人数</span>
+            <span class="ant-dialog__value"><span class="ant-dialog__highlight">128</span> 人</span>
+          </div>
+          <div class="ant-dialog__row">
+            <span class="ant-dialog__label">条件摘要</span>
+            <span class="ant-dialog__value">北京 · 3–5 年 · 本科及以上 · Java</span>
+          </div>
+          <p class="ant-dialog__hint" style="margin-top:16px">提示：条件名称重复时会覆盖同名条件。</p>
+          <div class="ant-dialog__footer">
+            <button class="ant-btn" style="color:#ff3c4e;background:#ffeeef;border-color:transparent;min-width:88px">取消</button>
+            <button class="ant-btn ant-btn--primary" style="min-width:88px">确认保存</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 消息反馈与气泡 ===== -->
+  <div class="app-card">
+    <div class="app-card__title">消息反馈与气泡</div>
+    <div class="app-card__desc">Ant Design Vue 默认渲染：message 圆角 2px / 内边距 10px 16px / z-index 1070（必须高于页面内弹窗 1060）；tooltip 深色底 rgba(0,0,0,.75) / 圆角 2px / 内边距 6px 8px。</div>
+    <div class="app-row">
+      <span class="ant-message ant-message--success"><span class="ant-message__icon">✓</span>保存成功</span>
+      <span class="ant-message ant-message--warning"><span class="ant-message__icon">!</span>手机号格式不正确</span>
+      <span class="ant-message ant-message--error"><span class="ant-message__icon">✕</span>操作失败，请重试</span>
+      <span class="ant-message ant-message--info"><span class="ant-message__icon">i</span>已同步至候选池</span>
+      <span class="ant-tooltip">简历已下载，可在「我的下载」中查看</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== 右侧浮动工具栏 ===== -->
+<div class="global-right-toolbar">
+  <button class="global-right-toolbar__btn" title="我的任务">📋</button>
+  <span class="global-right-toolbar__divider"></span>
+  <button class="global-right-toolbar__btn" title="联系运营">💬</button>
+  <span class="global-right-toolbar__divider"></span>
+  <button class="global-right-toolbar__btn" title="帮助中心">?</button>
+</div>
+
+<script>
+  // 纯 HTML 菜单：仅切换选中态
+  document.querySelectorAll('#topNav .app-header__item').forEach(function (item) {
+    item.addEventListener('click', function () {
+      document.querySelectorAll('#topNav .app-header__item').forEach(function (el) {
+        el.classList.remove('is-active')
+      })
+      item.classList.add('is-active')
+    })
+  })
+</script>
+</body>
+</html>

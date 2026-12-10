@@ -1,0 +1,15 @@
+{
+  "fieldName": {
+    "expression": "StringUtils.defaultIfEmpty($request.groupField,\"SOU_COMPANY_ID\")"
+  },
+  "rows": 3,
+  "sort": {
+    "clauses": [
+      {
+        "scoreSort": {
+          "asc": false
+        }
+      }
+    ]
+  }
+}

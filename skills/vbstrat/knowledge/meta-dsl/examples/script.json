@@ -1,0 +1,10 @@
+{
+  "script": {
+    "lang": "func",
+    "source": {
+      "expression": "\"sub(1, div(div(ms(NOW,CV_ACTIVE_TIME_LAST_UTC),3600000),25))\""
+    },
+    "expressionArguments": [],
+    "queryArguments": []
+  }
+}

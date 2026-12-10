@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>rpo-web 风格 demo — 菜单导航</title>
+<style>
+  /* ===== rpo-web design tokens ===== */
+  :root {
+    --rpo-color-primary: #426eff;
+    --rpo-color-primary-hover: #5c84ff;
+    --rpo-color-primary-active: #3051cc;
+    --rpo-color-primary-disabled: #aac3ff;
+    --rpo-color-primary-soft: #edf1ff;
+    --rpo-color-menu-active: #5586fe;
+
+    --rpo-b1: #222222;
+    --rpo-b2: #4e5366;
+    --rpo-b3: #9399ad;
+    --rpo-b4: #a6acbf;
+    --rpo-b6: #c5cad9;
+    --rpo-b7: #d5d9e5;
+    --rpo-b8: #e4e7f2;
+    --rpo-b9: #edeff7;
+    --rpo-b10: #f2f3f7;
+
+    --rpo-danger: #fa5555;
+    --rpo-warning: #fa6419;
+    --rpo-success: #00bf9f;
+
+    --rpo-page-bg: #f4f5f8;
+    --rpo-card-bg: #ffffff;
+    --rpo-thead-bg: #f8f9fc;
+
+    --rpo-radius-btn: 8px;
+    --rpo-radius-card: 12px;
+    --rpo-radius-dialog: 10px;
+    --rpo-radius-menu: 14px;
+    --rpo-radius-page: 6px;
+  }
+
+  * { box-sizing: border-box; }
+
+  /* display 规则（flex/grid）会覆盖 hidden 属性，必须显式兜底 */
+  [hidden] { display: none !important; }
+
+  body {
+    margin: 0;
+    min-width: 1280px;
+    font-family: PingFang SC, Hiragino Sans GB, Microsoft YaHei, WenQuanYi Micro Hei, Arial, sans-serif;
+    font-size: 14px;
+    color: var(--rpo-b1);
+    background: var(--rpo-page-bg);
+  }
+
+  /* ===== 布局骨架 ===== */
+  .app-layout { display: flex; min-height: 100vh; }
+
+  .app-aside {
+    display: flex;
+    flex: 0 0 188px;
+    flex-direction: column;
+    background: var(--rpo-card-bg);
+    transition: flex-basis 0.2s ease;
+  }
+  .app-aside.is-collapse { flex: 0 0 56px; }
+
+  .app-aside__logo {
+    display: flex;
+    align-items: center;
+    height: 56px;
+    padding: 0 20px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--rpo-color-primary);
+    white-space: nowrap;
+  }
+  .app-aside__logo-mark { display: none; font-size: 18px; }
+  .app-aside.is-collapse .app-aside__logo { justify-content: center; padding: 0; }
+  .app-aside.is-collapse .app-aside__logo-text { display: none; }
+  .app-aside.is-collapse .app-aside__logo-mark { display: inline; }
+
+  .app-aside__nav { overflow-y: auto; padding: 0 10px 16px; flex: 1; }
+
+  .app-menu-item {
+    display: flex;
+    align-items: center;
+    margin-top: 8px;
+    border-radius: var(--rpo-radius-menu);
+    padding: 0 14px;
+    height: 56px;
+    font-size: 14px;
+    color: var(--rpo-b2);
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+  }
+  .app-menu-item:hover { color: var(--rpo-b1); background: var(--rpo-b10); }
+  .app-menu-item.is-active { font-weight: 500; color: #fff; background: var(--rpo-color-menu-active); }
+  .app-menu-item.is-active:hover { background: #4a7bf6; }
+  .app-menu-item__icon { flex-shrink: 0; width: 20px; height: 20px; margin-right: 12px; text-align: center; font-size: 16px; }
+  .app-menu-item__badge {
+    margin-left: auto;
+    border-radius: 9px;
+    padding: 0 6px;
+    height: 18px;
+    font-size: 11px;
+    line-height: 18px;
+    color: #fff;
+    background: var(--rpo-danger);
+  }
+  .app-aside.is-collapse .app-menu-item { justify-content: center; padding: 0; height: 36px; border-radius: 10px; }
+  .app-aside.is-collapse .app-menu-item__icon { margin-right: 0; }
+  .app-aside.is-collapse .app-menu-item__text,
+  .app-aside.is-collapse .app-menu-item__badge { display: none; }
+
+  .app-aside__footer { padding: 12px 10px; text-align: center; }
+  .app-aside__toggle {
+    border: 0;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 13px;
+    color: var(--rpo-b3);
+    background: transparent;
+    cursor: pointer;
+  }
+  .app-aside__toggle:hover { color: var(--rpo-color-primary); background: var(--rpo-b10); }
+
+  /* ===== 顶部栏 ===== */
+  .app-main { display: flex; flex: 1; min-width: 0; flex-direction: column; }
+
+  .app-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    border-bottom: 1px solid var(--rpo-b9);
+    padding: 0 24px;
+    height: 56px;
+    background: var(--rpo-card-bg);
+  }
+  .app-topbar__title { font-size: 16px; font-weight: 500; }
+  .app-topbar__right { display: flex; align-items: center; gap: 16px; }
+  .app-crumb { font-size: 13px; color: var(--rpo-b3); }
+  .app-crumb__sep { padding: 0 6px; color: var(--rpo-b6); }
+  .app-crumb__current { color: var(--rpo-b1); }
+  .app-avatar { border-radius: 50%; width: 32px; height: 32px; background: var(--rpo-color-primary-soft); }
+
+  /* ===== 内容区 ===== */
+  .app-content { padding: 16px 24px 40px; }
+  .app-card {
+    margin-bottom: 16px;
+    border-radius: var(--rpo-radius-card);
+    padding: 20px;
+    background: var(--rpo-card-bg);
+  }
+  .app-card__title { margin-bottom: 16px; font-size: 16px; font-weight: 500; }
+  .app-card__desc { margin: -8px 0 16px; font-size: 12px; color: var(--rpo-b3); }
+
+  .app-tabs { display: flex; border-bottom: 1px solid var(--rpo-b9); margin-bottom: 16px; }
+  .app-tab {
+    margin-right: 24px;
+    border-bottom: 2px solid transparent;
+    padding: 0 0 10px;
+    font-size: 14px;
+    color: var(--rpo-b2);
+    cursor: pointer;
+  }
+  .app-tab:hover { color: var(--rpo-b1); }
+  .app-tab.is-active { font-weight: 500; color: var(--rpo-color-primary); border-bottom-color: var(--rpo-color-primary); }
+
+  /* ===== 色板 ===== */
+  .app-palette { display: flex; flex-wrap: wrap; gap: 12px; }
+  .app-swatch { width: 132px; }
+  .app-swatch__chip { border: 1px solid var(--rpo-b8); border-radius: 8px; height: 56px; }
+  .app-swatch__name { margin-top: 6px; font-size: 12px; color: var(--rpo-b2); }
+  .app-swatch__hex { font-size: 11px; color: var(--rpo-b3); }
+
+  /* ===== 按钮 ===== */
+  .app-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .app-row + .app-row { margin-top: 16px; }
+
+  .el-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid transparent;
+    border-radius: var(--rpo-radius-btn);
+    padding: 0 16px;
+    height: 36px;
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .el-button--primary { border-color: var(--rpo-color-primary); color: #fff; background: var(--rpo-color-primary); }
+  .el-button--primary:hover { border-color: var(--rpo-color-primary-hover); background: var(--rpo-color-primary-hover); }
+  .el-button--primary:active { border-color: var(--rpo-color-primary-active); background: var(--rpo-color-primary-active); }
+  .el-button--primary[disabled] { border-color: var(--rpo-color-primary-disabled); background: var(--rpo-color-primary-disabled); cursor: not-allowed; }
+  .el-button--default { border-color: var(--rpo-b7); color: var(--rpo-b2); background: #fff; }
+  .el-button--default:hover { border-color: var(--rpo-color-primary); color: var(--rpo-color-primary); }
+  .el-button--soft { color: var(--rpo-color-primary); background: var(--rpo-color-primary-soft); }
+  .el-button--soft:hover { background: #dce6ff; }
+  .el-button--text { padding: 0 4px; color: var(--rpo-color-primary); background: transparent; }
+  .el-button--text:hover { color: var(--rpo-color-primary-hover); }
+  .el-button--danger { color: #fff; background: var(--rpo-danger); }
+  .el-button--danger:hover { background: #ff7a7a; }
+  .el-button--dashed { border: 1px dashed rgb(66 110 255 / 40%); color: var(--rpo-color-primary); background: #fff; }
+  .el-button--dashed:hover { border-color: rgb(66 110 255 / 80%); }
+  .el-button--sm { height: 28px; padding: 0 12px; font-size: 12px; border-radius: 6px; }
+  .el-button--lg { height: 40px; padding: 0 20px; }
+
+  /* ===== 表单 ===== */
+  .app-field { display: flex; align-items: center; gap: 12px; }
+  .app-field__label { width: 84px; font-size: 14px; text-align: right; color: var(--rpo-b1); }
+  .app-field__label--required::before { margin-right: 4px; color: var(--rpo-danger); content: "*"; }
+  .el-input {
+    border: 1px solid var(--rpo-b7);
+    border-radius: var(--rpo-radius-btn);
+    padding: 0 12px;
+    width: 240px;
+    height: 36px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--rpo-b1);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .el-input::placeholder { color: var(--rpo-b4); font-weight: 400; }
+  .el-input:hover { border-color: var(--rpo-b6); }
+  .el-input:focus { border-color: var(--rpo-color-primary); box-shadow: 0 0 0 2px rgb(66 110 255 / 10%); }
+  .el-input:disabled { border-color: var(--rpo-b8); color: var(--rpo-b4); background: var(--rpo-thead-bg); cursor: not-allowed; }
+  .el-input--error { border-color: var(--rpo-danger); box-shadow: 0 0 0 2px rgb(250 85 85 / 10%); }
+  .app-field__error { font-size: 12px; color: var(--rpo-danger); }
+  /* 下拉选择器（form.md §1：36px / 圆角 8px / 14px）；分页内的尺寸覆盖见分页区 */
+  .el-select { display: inline-block; }
+  .el-select__wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border: 1px solid var(--rpo-b7);
+    border-radius: var(--rpo-radius-btn);
+    padding: 0 12px;
+    height: 36px;
+    font-size: 14px;
+    color: var(--rpo-b1);
+    background: #fff;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .el-select__wrapper:hover { border-color: var(--rpo-b6); }
+  .el-select__caret { width: 0; height: 0; border-top: 5px solid var(--rpo-b3); border-right: 4px solid transparent; border-left: 4px solid transparent; }
+
+  .app-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .app-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 6px;
+    padding: 0 10px;
+    height: 28px;
+    font-size: 12px;
+    color: var(--rpo-b2);
+    background: var(--rpo-b10);
+  }
+  .app-chip__close { font-size: 12px; color: var(--rpo-b3); cursor: pointer; }
+  .app-chip__close:hover { color: var(--rpo-color-primary); }
+
+  /* ===== 表格 ===== */
+  .el-table { border: 1px solid var(--rpo-b8); border-radius: var(--rpo-radius-btn); overflow: hidden; }
+  table { border-collapse: collapse; width: 100%; }
+  thead th {
+    border-bottom: 1px solid var(--rpo-b9);
+    padding: 0 12px;
+    height: 44px;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: left;
+    color: var(--rpo-b2);
+    background: var(--rpo-thead-bg);
+  }
+  tbody td { border-bottom: 1px solid var(--rpo-b9); padding: 12px; height: 48px; font-size: 14px; color: var(--rpo-b1); }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover td { background: #f5f7ff; }
+  .app-cell-sub { margin-top: 2px; font-size: 12px; color: var(--rpo-b3); }
+  .app-op-divider { display: inline-block; margin: 0 8px; width: 1px; height: 12px; background: var(--rpo-b9); vertical-align: middle; }
+
+  .el-tag {
+    display: inline-block;
+    border-radius: 4px;
+    padding: 0 8px;
+    height: 22px;
+    font-size: 12px;
+    line-height: 22px;
+  }
+  .el-tag--primary { color: var(--rpo-color-primary); background: var(--rpo-color-primary-soft); }
+  .el-tag--success { color: var(--rpo-success); background: #e6f9f5; }
+  .el-tag--warning { color: var(--rpo-warning); background: #fff0e7; }
+  .el-tag--danger { color: var(--rpo-danger); background: #ffeded; }
+  .el-tag--default { color: var(--rpo-b2); background: var(--rpo-b10); }
+
+  /* ===== 分页 ===== */
+  .el-pagination { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 20px 0 4px; font-size: 13px; color: var(--rpo-b2); }
+  .el-pagination__total { margin-right: 8px; color: var(--rpo-b2); }
+  .el-pagination__sizes .el-select__wrapper { border-radius: 6px; padding: 0 10px; height: 32px; font-size: 13px; }
+  .el-pager { display: flex; gap: 8px; }
+  .el-pager__item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--rpo-b9);
+    border-radius: 6px;
+    min-width: 32px;
+    height: 32px;
+    font-size: 13px;
+    color: var(--rpo-b2);
+    background: #fff;
+    cursor: pointer;
+  }
+  .el-pager__item:hover { border-color: var(--rpo-color-primary); color: var(--rpo-color-primary); }
+  .el-pager__item.is-active { border-color: var(--rpo-color-primary); font-weight: 500; color: #fff; background: var(--rpo-color-primary); }
+  .el-pager__item.is-disabled { border-color: var(--rpo-b8); color: var(--rpo-b6); background: var(--rpo-thead-bg); cursor: not-allowed; }
+
+  /* ===== 弹窗 ===== */
+  .app-dialog-demo { position: relative; border-radius: var(--rpo-radius-card); padding: 60px; background: var(--rpo-b10); }
+  .el-dialog {
+    overflow: hidden;
+    margin: 0 auto;
+    border-radius: var(--rpo-radius-dialog);
+    width: 480px;
+    background: #fff;
+    box-shadow: 0 6px 24px rgb(0 0 0 / 8%);
+  }
+  .el-dialog__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    height: 56px;
+    background: var(--rpo-thead-bg);
+  }
+  .el-dialog__title { font-size: 16px; font-weight: 500; color: var(--rpo-b1); }
+  .el-dialog__close { border: 0; font-size: 16px; color: var(--rpo-b3); background: transparent; cursor: pointer; }
+  .el-dialog__close:hover { color: var(--rpo-color-primary); }
+  .el-dialog__body { padding: 30px 20px; font-size: 14px; color: var(--rpo-b2); }
+  .el-dialog__body .app-field__label { width: 70px; }
+  .el-dialog__footer { border-top: 1px solid var(--rpo-b9); padding: 16px 24px; text-align: right; }
+  .el-dialog__footer .el-button { min-width: 88px; }
+  .el-dialog__footer .el-button + .el-button { margin-left: 12px; }
+
+  /* ===== 消息提示与气泡（Element Plus 默认渲染值，工程未覆写） ===== */
+  .el-message {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid #ebeef5;
+    border-radius: 4px;
+    padding: 11px 15px;
+    font-size: 14px;
+    color: #606266;
+    background: #fff;
+  }
+  .el-message__content { line-height: 1; }
+  .el-message--success { color: #67c23a; background: #f0f9eb; border-color: #e1f3d8; }
+  .el-message--warning { color: #e6a23c; background: #fdf6ec; border-color: #faecd8; }
+  .el-message--error { color: #f56c6c; background: #fef0f0; border-color: #fde2e2; }
+  .el-message--info { color: #909399; background: #f4f4f5; border-color: #e9e9eb; }
+  .el-tooltip {
+    display: inline-block;
+    border: 1px solid #303133;
+    border-radius: 4px;
+    padding: 5px 11px;
+    font-size: 12px;
+    line-height: 20px;
+    color: #fff;
+    background: #303133;
+  }
+
+  /* ===== 卡片列表 ===== */
+  .app-talent-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .app-talent-card {
+    border: 1px solid var(--rpo-b8);
+    border-radius: var(--rpo-radius-card);
+    padding: 20px;
+    min-height: 168px;
+    background: #fff;
+    transition: border-color 0.2s;
+  }
+  .app-talent-card:hover { border-color: var(--rpo-color-primary); }
+  .app-talent-card__name { font-size: 16px; font-weight: 600; color: var(--rpo-b1); }
+  .app-talent-card__meta { margin-top: 8px; font-size: 13px; color: var(--rpo-b2); }
+  .app-talent-card__tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="app-layout">
+  <!-- ===== 侧边栏（纯 HTML 菜单） ===== -->
+  <aside class="app-aside" id="aside">
+    <div class="app-aside__logo"><span class="app-aside__logo-text">RPO 工作台</span><span class="app-aside__logo-mark">R</span></div>
+    <nav class="app-aside__nav">
+      <div class="app-menu-item is-active" data-menu="talent-search" title="人才搜索">
+        <i class="app-menu-item__icon">🔍</i><span class="app-menu-item__text">人才搜索</span>
+      </div>
+      <div class="app-menu-item" data-menu="favorites" title="我的收藏夹">
+        <i class="app-menu-item__icon">★</i><span class="app-menu-item__text">我的收藏夹</span>
+        <span class="app-menu-item__badge">3</span>
+      </div>
+      <div class="app-menu-item" data-menu="candidate" title="候选人管理">
+        <i class="app-menu-item__icon">👤</i><span class="app-menu-item__text">候选人管理</span>
+      </div>
+      <div class="app-menu-item" data-menu="position" title="职位管理">
+        <i class="app-menu-item__icon">📋</i><span class="app-menu-item__text">职位管理</span>
+      </div>
+      <div class="app-menu-item" data-menu="background-check" title="背调中心">
+        <i class="app-menu-item__icon">🛡</i><span class="app-menu-item__text">背调中心</span>
+      </div>
+      <div class="app-menu-item" data-menu="report" title="数据报表">
+        <i class="app-menu-item__icon">📈</i><span class="app-menu-item__text">数据报表</span>
+      </div>
+      <div class="app-menu-item" data-menu="setting" title="系统设置">
+        <i class="app-menu-item__icon">⚙</i><span class="app-menu-item__text">系统设置</span>
+      </div>
+    </nav>
+    <div class="app-aside__footer">
+      <button class="app-aside__toggle" id="toggleAside">« 收起菜单</button>
+    </div>
+  </aside>
+
+  <!-- ===== 主区域 ===== -->
+  <div class="app-main">
+    <header class="app-topbar">
+      <div class="app-topbar__title">
+        <span class="app-crumb">人才库<span class="app-crumb__sep">/</span><span class="app-crumb__current">人才搜索</span></span>
+      </div>
+      <div class="app-topbar__right">
+        <button class="el-button el-button--default el-button--sm">批量上传</button>
+        <div class="app-avatar"></div>
+      </div>
+    </header>
+
+    <main class="app-content">
+      <div class="app-card">
+        <div class="app-tabs">
+          <span class="app-tab is-active">我的人才库</span>
+          <span class="app-tab">推荐人才</span>
+          <span class="app-tab">高级简历</span>
+          <span class="app-tab">搜索人才</span>
+        </div>
+
+        <div class="app-row">
+          <input class="el-input" placeholder="请输入关键词，如：Java 开发">
+          <div class="el-select" style="width:140px">
+            <div class="el-select__wrapper">
+              <span class="el-select__placeholder">全部城市</span>
+              <span class="el-select__caret"></span>
+            </div>
+          </div>
+          <button class="el-button el-button--primary" style="width:106px">搜索</button>
+          <button class="el-button el-button--default">重置</button>
+        </div>
+
+        <div class="app-row" style="margin-top:16px">
+          <span style="font-size:12px;color:var(--rpo-b3)">已选条件</span>
+          <div class="app-chips">
+            <span class="app-chip">3–5 年经验<span class="app-chip__close">✕</span></span>
+            <span class="app-chip">本科及以上<span class="app-chip__close">✕</span></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="app-card">
+        <div class="app-card__title">色板</div>
+        <div class="app-card__desc">品牌主色 + 智联设计系统 B 阶中性色 + 语义色</div>
+        <div class="app-palette">
+          <div class="app-swatch"><div class="app-swatch__chip" style="background:#426eff"></div><div class="app-swatch__name">主色 primary</div><div class="app-swatch__hex">#426EFF</div></div>
+          <div class="app-swatch"><div class="app-swatch__chip" style="background:#5c84ff"></div><div class="app-swatch__name">primary hover</div><div class="app-swatch__hex">#5C84FF</div></div>
+          <div class="app-swatch"><div class="app-swatch__chip" style="background:#5586fe"></div><div class="app-swatch__name">菜单选中底</div><div class="app-swatch__hex">#5586FE</div></div>
+          <div class="app-swatch"><div class="app-swatch__chip" style="background:#edf1ff"></div><div class="app-swatch__name">主色浅底</div><div class="app-swatch__hex">#EDF1FF</div></div>
+          <div class="app-swatch"><div class="app-swatch__chip" style="background:#222222"></div><div class="app-swatch__name">B1 标题</div><div class="app-swatch__hex">#222222</div></div>
+          <div class="app-swatch"><div class="app-swatch__chip" style="background:#4e5366"></div><div class="app-swatch__name">B2 正文</div><div class="app-swatch__hex">#4E5366</div></div>
+          <div class="app-swatch"><div class="app-swatch__chip" style="background:#9399ad"></div><div class="app-swatch__name">B3 辅助</div><div class="app-swatch__hex">#9399AD</div></div>
+          <div class="app-swatch"><div class="app-swatch__chip" style="background:#d5d9e5"></div><div class="app-swatch__name">B7 描边</div><div class="app-swatch__hex">#D5D9E5</div></div>
+          <div class="app-swatch"><div class="app-swatch__chip" style="background:#e4e7f2"></div><div class="app-swatch__name">B8 描边</div><div class="app-swatch__hex">#E4E7F2</div></div>
+          <div class="app-swatch"><div class="app-swatch__chip" style="background:#edeff7"></div><div class="app-swatch__name">B9 分割线</div><div class="app-swatch__hex">#EDEFF7</div></div>
+          <div class="app-swatch"><div class="app-swatch__chip" style="background:#f2f3f7"></div><div class="app-swatch__name">B10 悬浮底</div><div class="app-swatch__hex">#F2F3F7</div></div>
+          <div class="app-swatch"><div class="app-swatch__chip" style="background:#f4f5f8"></div><div class="app-swatch__name">页面底</div><div class="app-swatch__hex">#F4F5F8</div></div>
+          <div class="app-swatch"><div class="app-swatch__chip" style="background:#fa5555"></div><div class="app-swatch__name">危险</div><div class="app-swatch__hex">#FA5555</div></div>
+          <div class="app-swatch"><div class="app-swatch__chip" style="background:#fa6419"></div><div class="app-swatch__name">警告</div><div class="app-swatch__hex">#FA6419</div></div>
+          <div class="app-swatch"><div class="app-swatch__chip" style="background:#00bf9f"></div><div class="app-swatch__name">成功</div><div class="app-swatch__hex">#00BF9F</div></div>
+        </div>
+      </div>
+
+      <div class="app-card">
+        <div class="app-card__title">按钮</div>
+        <div class="app-card__desc">圆角 8px；主按钮 36px 高、常用固定宽 106px</div>
+        <div class="app-row">
+          <button class="el-button el-button--primary">主按钮</button>
+          <button class="el-button el-button--default">次按钮</button>
+          <button class="el-button el-button--soft">浅底按钮</button>
+          <button class="el-button el-button--text">文字按钮</button>
+          <button class="el-button el-button--danger">危险按钮</button>
+          <button class="el-button el-button--dashed">+ 添加</button>
+        </div>
+        <div class="app-row">
+          <button class="el-button el-button--primary el-button--lg">大按钮 40px</button>
+          <button class="el-button el-button--primary el-button--sm">小按钮 28px</button>
+          <button class="el-button el-button--primary" disabled>禁用态</button>
+          <button class="el-button el-button--default" style="width:106px">106px</button>
+        </div>
+      </div>
+
+      <div class="app-card">
+        <div class="app-card__title">表单与输入</div>
+        <div class="app-card__desc">高度 36px、圆角 8px、聚焦主色 10% 外发光</div>
+        <div class="app-row">
+          <div class="app-field"><span class="app-field__label app-field__label--required">姓名</span><input class="el-input" placeholder="请输入姓名"></div>
+          <div class="app-field"><span class="app-field__label">手机号</span><input class="el-input" value="13800000000" disabled></div>
+        </div>
+        <div class="app-row">
+          <div class="app-field"><span class="app-field__label">邮箱</span><input class="el-input el-input--error" value="error@"><span class="app-field__error">邮箱格式不正确</span></div>
+        </div>
+      </div>
+
+      <div class="app-card">
+        <div class="app-card__title">表格与列表</div>
+        <div class="app-card__desc">容器圆角 8px、表头 #F8F9FC、行高 48px、无竖分隔线</div>
+        <div class="el-table">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:180px">候选人</th>
+                <th style="width:160px">应聘职位</th>
+                <th style="width:120px">状态</th>
+                <th>最近跟进</th>
+                <th style="width:160px;text-align:right">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>张伟<div class="app-cell-sub">Java 开发工程师 · 5 年</div></td>
+                <td>高级后端工程师</td>
+                <td><span class="el-tag el-tag--primary">进行中</span></td>
+                <td>2026-09-12 14:20</td>
+                <td style="text-align:right"><span class="el-button el-button--text">查看</span><i class="app-op-divider"></i><span class="el-button el-button--text">备注</span></td>
+              </tr>
+              <tr>
+                <td>李娜<div class="app-cell-sub">产品经理 · 8 年</div></td>
+                <td>产品负责人</td>
+                <td><span class="el-tag el-tag--success">已入职</span></td>
+                <td>2026-09-10 09:05</td>
+                <td style="text-align:right"><span class="el-button el-button--text">查看</span><i class="app-op-divider"></i><span class="el-button el-button--text">备注</span></td>
+              </tr>
+              <tr>
+                <td>王强<div class="app-cell-sub">数据分析师 · 3 年</div></td>
+                <td>数据分析专家</td>
+                <td><span class="el-tag el-tag--warning">待面试</span></td>
+                <td>2026-09-08 16:40</td>
+                <td style="text-align:right"><span class="el-button el-button--text">查看</span><i class="app-op-divider"></i><span class="el-button el-button--text">备注</span></td>
+              </tr>
+              <tr>
+                <td>赵敏<div class="app-cell-sub">UI 设计师 · 6 年</div></td>
+                <td>视觉设计专家</td>
+                <td><span class="el-tag el-tag--danger">已关闭</span></td>
+                <td>2026-09-05 11:12</td>
+                <td style="text-align:right"><span class="el-button el-button--text">查看</span><i class="app-op-divider"></i><span class="el-button el-button--text">备注</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="el-pagination">
+          <span class="el-pagination__total">共 128 条</span>
+          <div class="el-pagination__sizes">
+            <div class="el-select" style="width:110px">
+              <div class="el-select__wrapper">
+                <span class="el-select__placeholder">10 条/页</span>
+                <span class="el-select__caret"></span>
+              </div>
+            </div>
+          </div>
+          <div class="el-pager">
+            <div class="el-pager__item is-disabled">‹</div>
+            <div class="el-pager__item is-active">1</div>
+            <div class="el-pager__item">2</div>
+            <div class="el-pager__item">3</div>
+            <div class="el-pager__item">4</div>
+            <div class="el-pager__item">›</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="app-card">
+        <div class="app-card__title">卡片列表</div>
+        <div class="app-card__desc">圆角 12px、最小高 168px、hover 描边变主色</div>
+        <div class="app-talent-grid">
+          <div class="app-talent-card">
+            <div class="app-talent-card__name">张伟</div>
+            <div class="app-talent-card__meta">Java 开发工程师 · 5 年经验 · 北京</div>
+            <div class="app-talent-card__meta">期望薪资 25–35K</div>
+            <div class="app-talent-card__tags">
+              <span class="el-tag el-tag--default">Spring Cloud</span>
+              <span class="el-tag el-tag--default">MySQL</span>
+              <span class="el-tag el-tag--primary">可立即到岗</span>
+            </div>
+          </div>
+          <div class="app-talent-card">
+            <div class="app-talent-card__name">李娜</div>
+            <div class="app-talent-card__meta">产品经理 · 8 年经验 · 上海</div>
+            <div class="app-talent-card__meta">期望薪资 35–45K</div>
+            <div class="app-talent-card__tags">
+              <span class="el-tag el-tag--default">B 端产品</span>
+              <span class="el-tag el-tag--default">数据驱动</span>
+              <span class="el-tag el-tag--warning">一个月内到岗</span>
+            </div>
+          </div>
+          <div class="app-talent-card">
+            <div class="app-talent-card__name">王强</div>
+            <div class="app-talent-card__meta">数据分析师 · 3 年经验 · 深圳</div>
+            <div class="app-talent-card__meta">期望薪资 20–28K</div>
+            <div class="app-talent-card__tags">
+              <span class="el-tag el-tag--default">SQL</span>
+              <span class="el-tag el-tag--default">Python</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="app-card">
+        <div class="app-card__title">弹窗</div>
+        <div class="app-card__desc">标题栏 56px 高、底色 #F8F9FC；内容区 30px/20px；页脚顶部 1px 分割线</div>
+        <div class="app-dialog-demo">
+          <div class="el-dialog">
+            <div class="el-dialog__header">
+              <span class="el-dialog__title">添加至收藏夹</span>
+              <button class="el-dialog__close">✕</button>
+            </div>
+            <div class="el-dialog__body">
+              <div class="app-field">
+                <span class="app-field__label app-field__label--required">名称</span>
+                <input class="el-input" placeholder="请输入收藏夹名称">
+              </div>
+            </div>
+            <div class="el-dialog__footer">
+              <button class="el-button el-button--default">取消</button>
+              <button class="el-button el-button--primary">确定</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="app-card">
+        <div class="app-card__title">消息反馈与气泡</div>
+        <div class="app-card__desc">Element Plus 默认渲染：message 圆角 4px / 内边距 11px 15px；tooltip 深色底 #303133 / 圆角 4px / 内边距 5px 11px。</div>
+        <div class="app-row">
+          <span class="el-message el-message--success"><span class="el-message__icon">✓</span><span class="el-message__content">保存成功</span></span>
+          <span class="el-message el-message--warning"><span class="el-message__icon">!</span><span class="el-message__content">简历即将过期</span></span>
+          <span class="el-message el-message--error"><span class="el-message__icon">✕</span><span class="el-message__content">操作失败，请重试</span></span>
+          <span class="el-message el-message--info"><span class="el-message__icon">i</span><span class="el-message__content">已加入收藏夹</span></span>
+          <span class="el-tooltip">简历已下载，可在「我的下载」中查看</span>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+  // 菜单选中态（纯 HTML/CSS 实现，不依赖组件库）
+  document.querySelectorAll('.app-menu-item').forEach(function (item) {
+    item.addEventListener('click', function () {
+      document.querySelectorAll('.app-menu-item').forEach(function (node) {
+        node.classList.remove('is-active')
+      })
+      item.classList.add('is-active')
+    })
+  })
+
+  // 侧边栏折叠
+  var aside = document.getElementById('aside')
+  var toggle = document.getElementById('toggleAside')
+  toggle.addEventListener('click', function () {
+    aside.classList.toggle('is-collapse')
+    toggle.textContent = aside.classList.contains('is-collapse') ? '» 展开菜单' : '« 收起菜单'
+  })
+
+  // 页内标签导航
+  document.querySelectorAll('.app-tab').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      document.querySelectorAll('.app-tab').forEach(function (node) {
+        node.classList.remove('is-active')
+      })
+      tab.classList.add('is-active')
+    })
+  })
+</script>
+</body>
+</html>

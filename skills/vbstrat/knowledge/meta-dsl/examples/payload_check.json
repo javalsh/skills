@@ -1,0 +1,11 @@
+{
+  "payloadCheck": {
+    "fieldName": "CV_FEATURE_CHAT_PAYLOAD",
+    "key": {
+      "expression": "1.0D"
+    },
+    "value": {
+      "expression": "0"
+    }
+  }
+}

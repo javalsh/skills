@@ -1,0 +1,4 @@
+interface:
+  display_name: "DingTalk Watch"
+  short_description: "钉钉后台监听：真实 @ 唤醒 Codex 调度，独立聊天处理后回到空闲"
+  default_prompt: "Use $dingtalk-watch to start watching the DingTalk group for my role and handle incoming @-mentions in this workspace."

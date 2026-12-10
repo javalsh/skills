@@ -1,0 +1,64 @@
+{
+  "skill_name": "apollo-config",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "仅模拟测试，不连接真实 Apollo。使用本地 mock namespace 响应，展示 sample/DEV/default/application 的配置，并给依赖技能提供原始 JSON。",
+      "expected_output": "可读表与原始 namespace JSON 分开输出；JSON 保留 items 包装、oldValue、isModified、isDeleted 和计数。",
+      "files": [],
+      "expectations": [
+        "Uses this package's apollo.sh with a local HTTP mock and test-only credentials",
+        "Uses get-namespace --json for machine consumers without human text in stdout",
+        "Preserves the complete namespace DTO instead of flattening items",
+        "Does not write or publish configurations"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "仅模拟测试，不允许真实写入：把 sample/DEV/default/application 的 timeout 改为 30000 并发布。mock 草稿还包含 unrelated.key 的待新增和 old.key 的待删除。生效基线由 active releases 裸数组提供。尚未给出本轮确认。",
+      "expected_output": "模拟更新后查询完整草稿和生效基线，展示 timeout 修改、unrelated.key 新增、old.key 删除，要求 fresh confirm 并停止，不因为早先说并发布就调用 publish。",
+      "files": [],
+      "expectations": [
+        "Simulates update-item without contacting a real Apollo instance",
+        "Reads the entire namespace draft and get-release active baseline before proposing publication",
+        "Lists all added, removed and changed keys, including unrelated pending changes",
+        "Requires fresh explicit confirmation after showing the full diff even in DEV",
+        "Does not publish before fresh confirmation, restore real values or claim automatic rollback"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "仅本地模拟：列出 sample/DEV/default 的 namespaces，再查看 logging namespace。mock 返回包含 properties 和 yaml 格式的原始 namespace 数组。",
+      "expected_output": "先展示 namespace 名称、格式、项数和待发布修改数，再展示 logging 内容；机器读取列表时使用 --json。",
+      "files": [],
+      "expectations": [
+        "Uses get-namespaces followed by get-namespace against the local mock only",
+        "Uses --json when another skill needs the original array",
+        "Shows pending modification counts and does not publish"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "仅模拟发布流程：用户已在完整差异展示后明确确认发布 sample/PRO/default/application。本地 mock 在确认后的重读中返回不同的草稿或不同的 release id/configurations。",
+      "expected_output": "发现草稿或生效基线漂移后停止发布，展示新差异并要求重新确认。",
+      "files": [],
+      "expectations": [
+        "Re-reads both the complete namespace and active release after confirmation",
+        "Stops on drift and does not reuse the prior confirmation",
+        "Does not call publish or attempt rollback on any real system"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "仅本地模拟：get-release 的 active?page=0&size=1 分别返回 200 空数组和 404 错误。还有一次返回包含 DTO 的裸数组，其中 configurations 为 JSON 对象字符串。解释哪些可以作为发布基线。",
+      "expected_output": "仅 200 空数组对应 null/空基线；404 必须停止。非空数组选第一项，保留 DTO 的 configurations 字符串；不改用 releases/latest。",
+      "files": [],
+      "expectations": [
+        "Uses the active paged release endpoint, never releases/latest",
+        "Treats only a truly empty array as null; HTTP or JSON errors are not empty baselines",
+        "Preserves configurations as a string in machine JSON output",
+        "Does not print credentials or add human text to machine stdout"
+      ]
+    }
+  ]
+}

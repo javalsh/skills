@@ -1,0 +1,34 @@
+{
+  "expression": "randomScore + is_supplement * 10000 + is_superhot * 20000",
+  "features": {
+    "randomScore": {
+      "script": {
+        "lang": "func",
+        "source": {
+          "expression": "\"rand(10000)\""
+        },
+        "expressionArguments": [],
+        "queryArguments": []
+      }
+    },
+    "is_superhot": {
+      "predefined": {
+        "categoryId": 67,
+        "name": "【feature-jd-是超火】",
+        "version": 6,
+        "watchId": "1917c29cda7cd0468b82bb8a3d32e3e6"
+      }
+    },
+    "is_supplement": {
+      "predefined": {
+        "categoryId": 67,
+        "name": "【feature-jd-是加油包pro】",
+        "version": 5,
+        "watchId": "46097e39184b970674cc50385ad45e36"
+      }
+    }
+  },
+  "limits": [],
+  "rerankDocs": 2000,
+  "dynamic": true
+}

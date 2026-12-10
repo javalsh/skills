@@ -1,0 +1,6 @@
+{
+  "_note": "下载数据中未见非空 aggregate；结构按 AggregateBO 推断",
+  "fieldName": "JD_CITY",
+  "type": "terms",
+  "size": 10
+}

@@ -1,0 +1,143 @@
+# zhaopin-fix-tb-bug 使用与安装文档
+
+> 适用范围：在 Qoder 中安装并运行 `zhaopin-fix-tb-bug` 技能（根据 Teambition 缺陷链接抓取 bug → 查日志堆栈 → 匹配工程与分支 → 分析根因 → 修改代码）。
+> 最后验证日期：2026-09-03
+
+## 1. 依赖总览
+
+| 类别 | 项目 | 用途 | 必需程度 |
+|------|------|------|----------|
+| MCP | Teambition 项目管理（新）-MCP（mcpId=2013） | Step 1 抓取 TB 缺陷详情（首选） | 推荐 |
+| MCP | browser-use / chrome-devtools（任一） | TB 页面快照降级、日志平台 Kibana 浏览器查询 | 必备 |
+| 技能 | `zhaopin-logs` | Step 3 按 traceId 检索日志（首选） | 推荐 |
+| 技能 | `query-project-kb` | Step 4 匹配前后端工程 | 必备 |
+| 技能 | `report-project-kb` | Step 6 沉淀用户指认的工程映射 | 推荐 |
+| 技能 | `zhaopin-java-rules` / `zhaopin-web-rules` / `zhaopin-node-bff-rules` | Step 8 遵循技术栈规范 | 必备（按目标工程栈） |
+| 技能 | `test-driven-development` | Step 8 先写复现测试再修复 | 必备 |
+| 凭据 | `~/.zhaopin/cmdbToken` | `zhaopin-logs` 解析应用名（zflow CMDB user-info 接口） | 推荐 |
+| 网络 | 公司内网 / VPN | `query-project-kb` 知识库访问 | 必备 |
+| 浏览器登录态 | Teambition + 日志平台 | MCP 降级路径与 Kibana 浏览器查询 | 按需 |
+
+各技能统一安装目录：`~/.qoder/skills/<skill-name>/`（Qoder 用户级技能目录）。
+
+## 2. MCP 安装与配置
+
+### 2.1 Teambition 项目管理（新）-MCP（首选路径）
+
+钉钉 AIHub 官方插件（mcpId=2013），通过钉钉 MCP 网关接入：
+
+1. **获取网关地址**：在钉钉 AIHub 中添加「Teambition 项目管理（新）-MCP」插件，拿到形如
+   `https://mcp-gw.dingtalk.com/server/<serverId>?key=<key>` 的接入地址。
+2. **写入 Qoder 用户级配置** `~/.qoder/mcp.json`：
+
+   ```json
+   {
+     "mcpServers": {
+       "Teambition 项目管理（新）-MCP": {
+         "type": "streamable-http",
+         "url": "https://mcp-gw.dingtalk.com/server/<serverId>?key=<key>"
+       }
+     }
+   }
+   ```
+
+   - `<key>` 是敏感凭据，请勿提交到代码仓库或泄露。
+   - 该文件位于用户目录，超出工作区，需在终端中用写入命令完成（Write 工具受工作区限制）。
+3. **重载生效**：配置后必须重启 Qoder 或刷新 MCP 服务器，本会话的工具注册表在会话开始时就已快照，新 MCP 不会热生效。重载前可临时用 curl 直接 POST JSON-RPC 验证连通。
+4. **验证**：`initialize` 握手返回 `protocolVersion 2024-11-05`；`tools/list` 返回 26 个工具，其中含 `get_task_detail`；用真实 taskId 调用 `get_task_detail` 应返回标题、备注全文、自定义字段（业务/业务端/环境/严重程度/缺陷分类）、优先级、执行者等全部字段。入参 taskId 支持逗号分隔批量查询。
+
+### 2.2 浏览器自动化 MCP（降级路径，必备其一）
+
+- `browser-use` 或 `chrome-devtools` MCP 任选一个接入（Qoder 插件市场安装即可）。
+- 用途：
+  - Step 1 降级：Teambition MCP 不可用时，导航到 TB 任务链接做文本快照（a11y 快照，不用截图），备注折叠出现「显示更多」时先点击再重新快照。
+  - Step 3 降级：`zhaopin-logs` 不可用时，用浏览器打开日志平台按 traceId 检索。
+- 要求浏览器已登录 Teambition 与对应日志平台；页面跳转登录页时请用户先完成登录。
+
+## 3. 依赖技能安装
+
+### 3.1 zhaopin-logs（Step 3 首选日志检索）
+
+- 来源：vibe-coding-skills 仓库，复制 `.cursor/skills/zhaopin-logs/` 到 `~/.qoder/skills/zhaopin-logs/`。
+- **本地修改记录（只改了本地 skill，源仓库未动）**：
+  - 应用名解析接口由 `/v1/api/alarm/get_applications` 替换为 zflow 文档（https://zflow.dev.zhaopin.com/docs?doc=cmdb.md）中的 `GET /api/v1/cmdb/user-info`；
+  - 项目取值从 `projects` 与 `managed_projects` 两个字段获取；
+  - 修改范围仅 `~/.qoder/skills/zhaopin-logs/`，若重新安装该技能需重新应用此修改。
+- 前置条件：
+  - `~/.zhaopin/cmdbToken`（见第 4 节）；
+  - `curl`、`jq` 在 PATH 中。
+- 工作原理：Bearer token 调 `GET https://zflow.dev.zhaopin.com/api/v1/cmdb/user-info`，从 `projects` / `managed_projects` 字段解析应用名，再到 ES 索引 `logstash-{app_name}-*` 检索。
+- 日志集群（内网裸主机名直连，无需登录）：
+
+  | 用途 | ES 地址 |
+  |------|---------|
+  | Java 应用 + GC 日志（pre/prod） | `http://ops-zhaopin-elk.zpidc.com` |
+  | Java 应用日志（QA） | `http://ops-zhaopin-elk-qa.zpidc.com` |
+  | nginx / ingress 日志 | 来自统一配置 `urls.metricelk` |
+
+  注：上表 prod/qa 地址仅为参考，脚本运行时从统一配置 `~/.zhaopin/team-config.json` 的 `urls.es_prod` / `urls.es_qa` / `urls.metricelk` 读取。
+
+### 3.2 其他依赖技能
+
+`query-project-kb`、`report-project-kb`、`test-driven-development` 以及技术栈规范技能（`zhaopin-java-rules` / `zhaopin-web-rules` / `zhaopin-node-bff-rules`）均为 Qoder 可安装技能，在插件市场/技能中心安装后落在 `~/.qoder/skills/`。`query-project-kb` 需要连接公司内网/VPN。
+
+## 4. 凭据与文件修改清单
+
+| 文件 | 内容 | 权限 | 说明 |
+|------|------|------|------|
+| `~/.qoder/mcp.json` | Teambition MCP 网关配置（见 2.1） | - | 配置后需重载 Qoder |
+| `~/.zhaopin/cmdbToken` | CMDB Bearer token（`ak_` 前缀） | `600` | `zhaopin-logs` 解析应用名用；从 zflow 平台获取 |
+| `~/.zhaopin/api_key` | 智联 API KEY | `600` | 供 `zhaopin-devops-api` 等技能使用，非本技能直接依赖 |
+| `~/.qoder/skills/zhaopin-fix-tb-bug/` | 本技能安装目录 | - | 与仓库 `skills/general/zhaopin-fix-tb-bug/` 保持一致，改动后需同步 |
+| `~/.qoder/skills/zhaopin-logs/` | zhaopin-logs 本地安装目录 | - | 含本地修改（见 3.1），重装后需重新应用 |
+| `skills/general/zhaopin-fix-tb-bug/scripts/` | 修改逻辑固化脚本（4 个） | `755` | 复用：应用名解析 / traceId 检索 / 日志查询 / 分支列取，防止每次执行重新拼写（见 5.1） |
+
+cmdbToken 验证命令：
+
+```bash
+curl -s -H "Authorization: Bearer $(cat ~/.zhaopin/cmdbToken)" \
+  https://zflow.dev.zhaopin.com/api/v1/cmdb/user-info | jq -r '.projects[], .managed_projects[]' | head
+```
+
+返回真实工程名即验证通过（当前用户约返回 53 个项目）。
+
+## 5. 固化脚本与可选增强
+
+### 5.1 修改逻辑固化脚本（scripts/）
+
+为避免每次执行修复流程时重新拼写查询命令，以下脚本已固化为 skill 一部分，随 skill 同步安装：
+
+| 脚本 | 用途 | 对应步骤 |
+|------|------|----------|
+| `resolve_app_name.sh <keyword> [prefix]` | 应用名解析（zflow CMDB user-info，projects/managed_projects） | Step 3 |
+| `fetch_traceid_logs.sh <traceId> <app> [env]` | 按 traceId 检索并按线程分组，补查异步线程（prod/qa） | Step 3 |
+| `fetch_app_logs.sh <app> [env] [level] [keyword] [size]` | 应用日志查询（最新 N 行/level/关键字） | Step 3 |
+| `inspect_workspace.sh [workspace_root ...]` | 探测当前工作区 git 工程（公司 GitLab 业务仓标为优先候选） | Step 4 |
+| `list_branch_candidates.sh <git_url> [top_n]` | 只读浅克隆列出最近活跃分支候选 | Step 5 |
+| `list_branch_candidates.sh --local <repo_path> [top_n]` | 从工作区已有仓库列出分支（当前分支置顶） | Step 5 |
+
+前置条件：公司内网、`curl`、`jq`；`resolve_app_name.sh` 需 `~/.zhaopin/cmdbToken`。
+
+### 5.2 可选增强
+
+- **KibanaGuider**（内网实时索引查询服务）：`http://192.168.2.1/kg/guide?q=<服务名/关键词>`，返回匹配的 team + index pattern + Kibana 链接，用于补充日志平台映射表。无需安装，直接 HTTP GET。
+- **references/log-platforms.md**：工程名 → Index 匹配规则与 Kibana 链接模板。index 运行时经 KibanaGuider/统一配置获取，不维护静态快照。
+
+## 6. 验证清单（安装后冒烟）
+
+1. Teambition MCP `get_task_detail` 用真实 taskId 返回完整字段。
+2. `zhaopin-logs` 全链路：应用名解析 → 生产 ES `logstash-{app}-*` 查询 → traceId term 检索有结果；QA 与 metricelk 集群 HTTP 200。
+3. `query-project-kb` 能连通知识库（内网/VPN 正常）。
+4. 浏览器自动化 MCP 能打开 TB 任务页与日志平台（登录态有效）。
+5. 仓库校验：`python3 scripts/validate-skills.py` 通过。
+
+## 7. 常见问题
+
+| 现象 | 原因与处理 |
+|------|-----------|
+| 配置了 Teambition MCP 但工具不可调用 | 当前会话 MCP 注册表是会话启动时的快照，需重启 Qoder 或刷新 MCP 服务器 |
+| `zhaopin-logs` 应用名解析失败 | 检查 `~/.zhaopin/cmdbToken` 是否存在、权限 600；验证 Bearer 调 user-info 是否返回项目列表 |
+| `query-project-kb` 超时 | 检查公司内网/VPN 连接 |
+| TB 任务页跳到登录页 | 请用户在浏览器中完成登录后重新导航 |
+| 日志平台检索无结果 | 日志可能过期或环境不符；记录说明后回退工程知识库（query-project-kb）匹配，不阻塞流程 |
+| 工程匹配全部落空 | 展示已提取线索清单，请用户直接指定工程；用户指认新映射后用 `report-project-kb` 沉淀 |

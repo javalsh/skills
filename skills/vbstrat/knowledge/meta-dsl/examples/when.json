@@ -1,0 +1,16 @@
+{
+  "when": {
+    "condition": {
+      "expression": "$dynamic.rule.filter.filterAge.options.filterAge!=null"
+    },
+    "query": {
+      "predefined": {
+        "categoryId": 20,
+        "name": "UU.【fq-年龄限制】",
+        "version": 10,
+        "watchId": "ba3106542f095e16f7897d4dbd5f7deb"
+      }
+    },
+    "watchId": "9b96f4209cc1c6abc3f19bcc1ea455e2"
+  }
+}

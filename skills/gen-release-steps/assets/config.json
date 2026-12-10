@@ -1,0 +1,65 @@
+{
+  "gen_release_steps": {
+    "wiki": {
+      "base_url": "https://wiki.zhaopin.com",
+      "credential_path": "~/.zhaopin/credential"
+    },
+    "apollo": {
+      "pre_host": "http://z-apollo-configservice-pre.zpidc.com",
+      "default_cluster": "default",
+      "secret_path": "~/.zhaopin/apollo_secret"
+    },
+    "xxljob": {
+      "pre_host": "https://xxljob-admin-pre.zhaopin.com",
+      "sso_login_url": "https://zpsso.zhaopin.com/login",
+      "zsg_next_jump_url": "https://zsg.zhaopin.com/nextJump.html",
+      "credential_path": "~/.zhaopin/credential"
+    },
+    "repo": {
+      "default_target": "origin/master",
+      "xxljob_app_name_key": "zhaopin.xxljob.app-name",
+      "log_config_glob": "**/log4j2*.xml",
+      "app_properties_glob": "**/META-INF/app.properties",
+      "api_artifact_suffix": "-api",
+      "prod_env_keyword": "prod"
+    },
+    "observability": {
+      "kibana_base_url": "https://team-public.dev.zhaopin.com/app/kibana",
+      "log_index_prefix": "logstash-",
+      "grafana_base_url": "https://grafana.zhaopin.com",
+      "grafana_dashboard_uid": "pnx2KLxmk",
+      "grafana_dashboard_slug": "app-center",
+      "grafana_environments": [
+        "docker-b",
+        "docker-a"
+      ]
+    },
+    "db_config_suffix": "env/preDocker/application-database.yml",
+    "reference_page_ids": {
+      "ddl_format": "15126176"
+    }
+  },
+  "urls": {
+    "wiki": "https://wiki.zhaopin.com",
+    "gitlab_dev": "https://gitlab.dev.zhaopin.com",
+    "gitlab_prod": "https://gitlab.zhaopin.com",
+    "dbserve": "https://dbserve.dev.zhaopin.com",
+    "apollo_portal": "http://z-apollo-portal.zpidc.com",
+    "apollo_dev": "https://apollo.dev.zhaopin.com",
+    "apollo_pre": "https://apollo-pre.dev.zhaopin.com",
+    "apollo_configservice_pre": "http://z-apollo-configservice-pre.zpidc.com",
+    "es_prod": "http://ops-zhaopin-elk.zpidc.com",
+    "es_qa": "http://ops-zhaopin-elk-qa.zpidc.com",
+    "metricelk": "http://ops-zhaopin-metricelk.zpidc.com",
+    "zflow_cmdb_user_info": "https://zflow.dev.zhaopin.com/api/v1/cmdb/user-info",
+    "kibana_guider": "http://192.168.2.1/kg/guide",
+    "apikey_portal": "https://apikey.dev.zhaopin.com",
+    "sso": "https://zpsso.zhaopin.com/",
+    "sso_login": "https://zpsso.zhaopin.com/login",
+    "sso_jump": "https://zsg.zhaopin.com/nextJump.html",
+    "teambition_task_prefix": "https://www.teambition.com/task/",
+    "xxljob_pre": "https://xxljob-admin-pre.zhaopin.com",
+    "kibana_team": "https://team-public.dev.zhaopin.com/app/kibana",
+    "grafana": "https://grafana.zhaopin.com"
+  }
+}

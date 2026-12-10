@@ -1,0 +1,12 @@
+select:
+  - ID
+  - TITLE
+  - score
+start: 0
+rows: 10
+query:
+  prefix:
+    TITLE:
+      query: Hello
+sort:
+  - ID: DESC

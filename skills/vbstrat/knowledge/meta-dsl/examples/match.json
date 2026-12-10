@@ -1,0 +1,12 @@
+{
+  "match": {
+    "fieldName": "CV_OPEN_SHIELD_ORG_FLAG",
+    "expression": {
+      "expression": "1"
+    },
+    "miniTerm": {
+      "expression": "1"
+    },
+    "operator": "or"
+  }
+}

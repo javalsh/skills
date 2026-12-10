@@ -1,0 +1,4 @@
+interface:
+  display_name: "Requirement Group Protocol"
+  short_description: "需求群 AI 协作协议：事实源目录定位与七份文档读写、阶段口令、身份行、升级规则"
+  default_prompt: "Use $req-group-protocol to locate the fact-source directory for this DingTalk requirement group and follow the stage, command, and escalation rules before acting."

@@ -1,0 +1,27 @@
+select:
+  - ID
+  - DESCRIPTION
+  - score
+start: 0
+rows: 10
+query:
+  span_score:
+    DESCRIPTION:
+      query: China world
+      inOrder: true
+      boost: 1.0
+      def: 100.0
+      slop: 1000
+      ranges:
+        - '0'
+        - '1,4'
+        - '5,5'
+        - '6,100'
+      scores:
+        - 10.1
+        - 9.1
+        - 8.1
+        - 7.1
+        - 1.0
+sort:
+  - ID: DESC

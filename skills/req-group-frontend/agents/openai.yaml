@@ -1,0 +1,4 @@
+interface:
+  display_name: "Requirement Group · Frontend"
+  short_description: "以前端角色监听需求群：写前端方案、对齐接口契约、按 brief 流程执行实现与联调"
+  default_prompt: "Use $req-group-frontend to join this DingTalk requirement group as the frontend role from this code workspace and handle incoming @-mentions."

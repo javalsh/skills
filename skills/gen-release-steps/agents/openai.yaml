@@ -1,0 +1,4 @@
+interface:
+  display_name: "Gen Release Steps"
+  short_description: "Generate Confluence wiki release-steps doc from local branch diff and Teambition task"
+  default_prompt: "Use $gen-release-steps to produce a release-steps document for the current project repo, asking once in a single message before running anything for the requirement branch plus the optional Teambition task link and wiki parent page ID and accepting 'none' as a degrade signal without a second round, then running the whole chain unattended — branch diff, PRE database schema check via DBServe, PRE Apollo and XXL-JOB lookups, Teambition requirement fill, AI semantic enrichment, render, local preview, publish when a parent page ID was given, and the console execution summary — while treating SKILL.md as the sole authority for every environment lock, safety constraint, red line and degradation rule instead of re-deriving any of them here."

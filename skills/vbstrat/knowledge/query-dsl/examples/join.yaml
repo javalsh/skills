@@ -1,0 +1,23 @@
+select:
+start: 0
+rows: 10
+query:
+  join:
+    score: total
+    next:
+      - join:
+          path:
+            name: user_position_edge
+            select:
+              - score
+              - type
+            where:
+              and:
+                clauses:
+                  - match:
+                      type: abc
+                  - range:
+                      score:
+                        gte: 0.1
+                        lte: 12.9
+

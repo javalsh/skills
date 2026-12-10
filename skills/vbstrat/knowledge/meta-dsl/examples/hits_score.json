@@ -1,0 +1,25 @@
+{
+  "hitsScore": {
+    "clauses": [
+      {
+        "when": {
+          "condition": {
+            "expression": "$dynamic.rule.query.options.desiredJobTypeDefinite_1"
+          },
+          "query": {
+            "predefined": {
+              "categoryId": 35,
+              "name": "UU.【期望-职类-明确】",
+              "version": 5,
+              "watchId": "ef7a98ac3df4cca4566d022b5fbbc102"
+            }
+          },
+          "watchId": "8d382e957372d8d83ca69fef4bf39fe1"
+        }
+      }
+    ],
+    "hits": [],
+    "defaultScore": 1,
+    "dynamic": true
+  }
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Auto Gen API Doc"
+  short_description: "Analyze API changes, search docs, gate wiki writes"
+  default_prompt: "Use $auto-gen-api-doc when an upstream code-submit trigger skill hands off a GitLab MR URL or push before/after records: fetch MR diff when given merge_request_url, identify changed Java Thrift/RPC APIs, compare request/response schemas, and resolve the Confluence parent page by project name unless parent_page_id is explicit. Generate only artifacts required for judgement/execution by default; Markdown summaries require an explicit --summary path, and page_body XML is rendered only before actual wiki creation. publish_to_wiki defaults to true: always run cqlSearch first, create a new page only for interfaces with no search candidates, and return candidates for decision instead of updating automatically. If publish_to_wiki=false is explicit, run analysis and cqlSearch but do not write Confluence."

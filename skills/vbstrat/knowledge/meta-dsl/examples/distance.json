@@ -1,0 +1,5 @@
+{
+  "distance": {
+    "expression": "GetJsonPathValue.eval($request,\"location.distance\",5)"
+  }
+}

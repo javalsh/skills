@@ -1,0 +1,16 @@
+query:
+  bool:
+    must:
+      match_all: {}
+    filter:
+    - match:
+        TITLE: hello
+    should:
+    - match:
+        TITLE: china
+    must_not:
+    - match:
+        TITLE: world
+    - match:
+        TITLE: solr
+    minimum_should_match: 1

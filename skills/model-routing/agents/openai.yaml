@@ -1,0 +1,4 @@
+interface:
+  display_name: "Model Routing"
+  short_description: "Route subtasks to cheap or strong models; invoke with @model-routing"
+  default_prompt: "Use @model-routing / $model-routing to split this Cursor or Qoder request into subtasks. In Qoder, run scripts/route.py with --platform qoder and use selected_model for subagents. Run simple low-token work on a cheap model and complex or important work on a strong model via subagents. Do not change the parent chat model picker."

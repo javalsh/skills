@@ -1,0 +1,4 @@
+interface:
+  display_name: "Draw.io Diagram"
+  short_description: "生成标准 Draw.io (.drawio) 图表，支持从零生成与参考图风格迁移"
+  default_prompt: "Use $drawio-diagram to draw a standard .drawio diagram for this business process flow."

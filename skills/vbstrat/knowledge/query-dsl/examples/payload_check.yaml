@@ -1,0 +1,12 @@
+select:
+  - ID
+  - TITLE_TERMS
+  - score
+start: 0
+rows: 10
+query:
+  payload_check:
+    TITLE_TERMS:
+      key: Hello
+      val: 0.3
+      description: test

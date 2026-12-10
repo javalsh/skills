@@ -1,0 +1,9 @@
+{
+  "_note": "下载数据中未见；结构按 PrefixQueryBO 推断",
+  "prefix": {
+    "fieldName": "JD_TITLE",
+    "expression": {
+      "expression": "$qu.query"
+    }
+  }
+}

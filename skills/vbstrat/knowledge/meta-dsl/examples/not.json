@@ -1,0 +1,18 @@
+{
+  "not": {
+    "clauses": [
+      {
+        "match": {
+          "fieldName": "CV_PROTECTED_TYPE",
+          "expression": {
+            "expression": "1"
+          },
+          "miniTerm": {
+            "expression": "1"
+          },
+          "operator": "or"
+        }
+      }
+    ]
+  }
+}

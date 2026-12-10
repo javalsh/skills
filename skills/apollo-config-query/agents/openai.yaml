@@ -1,0 +1,4 @@
+interface:
+  display_name: "Apollo 配置查询"
+  short_description: "只读查询与导出 Apollo 配置，核对分环境生效值与配置差异，不改草稿、不发布"
+  default_prompt: "Use $apollo-config-query to query, export, and cross-check Apollo namespace and released configurations read-only."

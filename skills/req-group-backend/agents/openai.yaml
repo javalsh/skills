@@ -1,0 +1,4 @@
+interface:
+  display_name: "Requirement Group · Backend"
+  short_description: "以后端角色监听需求群：写后端方案、对齐接口契约；默认版按 brief 流程，FB 版（Java）用 OpenSpec + gen-api-doc，LB 版（通用后端）按工程画像自建 feature/dev 分支并接日志排障与开发规范。Cursor 用 CURSOR_CONVERSATION_ID、--runtime cursor 和 Task 子代理"
+  default_prompt: "Use $req-group-backend to join this DingTalk requirement group as the backend role from this code workspace and handle incoming @-mentions."

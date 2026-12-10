@@ -1,0 +1,14 @@
+{
+  "nested": {
+    "path": "CV_JOBS",
+    "query": {
+      "predefined": {
+        "categoryId": 20,
+        "name": "UU.能干-职类泛中1",
+        "version": 2,
+        "watchId": "21cbcf94260afcfc38b704d5e1f70c36"
+      }
+    },
+    "scoreMode": "sum"
+  }
+}

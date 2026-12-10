@@ -1,0 +1,11 @@
+query:
+  nested:
+    path: COMMENTS
+    query:
+      match:
+        CONTENT: java
+    score_mode: avg
+sort:
+- ID: ASC
+select:
+- ID

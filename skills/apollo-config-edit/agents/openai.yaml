@@ -1,0 +1,4 @@
+interface:
+  display_name: "Apollo 配置编辑"
+  short_description: "增删改 Apollo 配置草稿并读回核实，不发布"
+  default_prompt: "Use $apollo-config-edit to read and edit Apollo namespace draft configurations without publishing."

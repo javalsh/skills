@@ -1,0 +1,13 @@
+query:
+  foreach:
+    query:
+      range:
+        FIELD_1:
+          lang: func
+          gt: get('{{code}}',0)
+          lt: get('{{code}}',1)
+    params:
+      code:
+      - 202201,202412
+      - 202001,202212
+    operator: and

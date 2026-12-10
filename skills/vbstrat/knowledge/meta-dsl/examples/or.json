@@ -1,0 +1,22 @@
+{
+  "or": {
+    "clauses": [
+      {
+        "predefined": {
+          "categoryId": 20,
+          "name": "UU.想干-职类明确1",
+          "version": 3,
+          "watchId": "991b12ab352e126cce53ee27d5cf7aa9"
+        }
+      },
+      {
+        "predefined": {
+          "categoryId": 20,
+          "name": "UU.想干-职类明确3",
+          "version": 2,
+          "watchId": "f5c5dde343de387dbb37cd881111f602"
+        }
+      }
+    ]
+  }
+}

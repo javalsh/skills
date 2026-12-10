@@ -1,0 +1,98 @@
+{
+  "version": 2,
+  "kind": "agent-chat",
+  "default_tier": "standard",
+  "tier_order": ["lite", "standard", "strong"],
+  "tool_heavy_keywords": ["查找", "搜索", "定位", "全仓", "读文件", "多文件", "代码库", "在哪定义", "看一下代码", "扫描"],
+  "tool_heavy_all_keywords": [["看一下", "优化"], ["有没有", "优化"], ["review", "目录"]],
+  "lightweight_override_keywords": ["是什么意思", "什么意思", "什么是", "含义", "概念", "这个词"],
+  "lightweight_override_all_keywords": [["解释", "含义"], ["解释", "这个词"], ["解释", "概念"]],
+  "tiers": {
+    "lite": {
+      "label": "便宜 / 低时延",
+      "cursor_model": "composer-2.5-fast",
+      "qoder_alias": "lite"
+    },
+    "standard": {
+      "label": "均衡",
+      "cursor_model": "inherit",
+      "qoder_alias": "efficient"
+    },
+    "strong": {
+      "label": "强推理",
+      "cursor_model": "cursor-grok-4.6-xhigh-fast",
+      "qoder_alias": "performance"
+    }
+  },
+  "intents": [
+    {
+      "id": "important",
+      "tier": "strong",
+      "label": "重要或生产",
+      "keywords": ["关键路径", "生产事故", "重要方案", "核心链路", "上线事故", "P0", "影响范围", "回归风险", "灰度方案", "回滚方案", "多工程", "跨服务", "数据一致性", "高并发", "权限模型"]
+    },
+    {
+      "id": "split-requirements",
+      "tier": "strong",
+      "label": "需求拆分",
+      "keywords": ["需求拆分", "拆分需求", "拆成任务", "拆任务", "拆故事", "拆成开发", "拆分开发任务", "工作项拆分"],
+      "all_keywords": [["需求", "拆"], ["拆", "开发任务"]]
+    },
+    {
+      "id": "architecture",
+      "tier": "strong",
+      "label": "方案与架构",
+      "keywords": ["技术方案", "架构设计", "方案设计", "技术选型", "整体方案", "系统设计", "rfc"]
+    },
+    {
+      "id": "large-refactor",
+      "tier": "strong",
+      "label": "大重构",
+      "keywords": ["整体重构", "全面重构", "跨模块", "跨仓库", "迁移方案", "改造方案"]
+    },
+    {
+      "id": "planning",
+      "tier": "strong",
+      "label": "规划排期",
+      "keywords": ["排期", "工作量评估", "拆分里程碑", "实施计划", "落地路径", "研发事项", "实现步骤", "任务规划", "开发计划", "研发怎么做", "怎么落地", "落地计划"],
+      "all_keywords": [["梳理", "研发"], ["梳理", "实现步骤"], ["研发", "落地"]]
+    },
+    {
+      "id": "implement",
+      "tier": "standard",
+      "label": "常规实现",
+      "keywords": ["实现", "加上", "新增接口", "写一个", "帮我改", "做成", "接入"]
+    },
+    {
+      "id": "bugfix",
+      "tier": "standard",
+      "label": "修缺陷",
+      "keywords": ["修复", "修一下", "bug", "空指针", "npe", "报错", "异常"]
+    },
+    {
+      "id": "tests-review",
+      "tier": "standard",
+      "label": "测试与小范围审查",
+      "keywords": ["写测试", "补测试", "单测", "review 这段", "看看这段代码"]
+    },
+    {
+      "id": "code-lookup",
+      "tier": "lite",
+      "label": "代码查找与定位",
+      "keywords": ["在哪定义", "查找", "搜索", "定位", "看一下代码", "这个文件做什么", "总结一下"],
+      "all_keywords": [["帮我", "找一下"], ["看一下", "代码"]]
+    },
+    {
+      "id": "simple-qa",
+      "tier": "lite",
+      "label": "简单问答",
+      "keywords": ["是什么意思", "什么意思", "干什么的", "是干什么", "怎么用", "为什么报", "解释一下", "翻译"]
+    },
+    {
+      "id": "format-rename",
+      "tier": "lite",
+      "label": "格式与文案",
+      "keywords": ["格式化", "改个文案", "改个名字", "重命名", "typo", "错别字"]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+query:
+  or:
+    clauses:
+    - match:
+        TITLE:
+          query: a
+          analyzer: ik
+          minimum_should_match: 1
+    - match:
+        TITLE:
+          query: b
+          analyzer: ik
+          minimum_should_match: 1
+    - match:
+        TITLE:
+          query: c
+          analyzer: ik
+          minimum_should_match: 1
+    minimum_should_match: 2

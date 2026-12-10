@@ -1,0 +1,9 @@
+query:
+  not:
+    clauses:
+    - match:
+        TITLE:
+          query: hello
+    - match:
+        TITLE:
+          query: china

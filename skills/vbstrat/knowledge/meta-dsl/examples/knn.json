@@ -1,0 +1,9 @@
+{
+  "knn": {
+    "fieldName": "CV_VECTOR_EXP3_V2",
+    "query": {
+      "expression": "$qu.searchVectorForB.vectors"
+    },
+    "topK": 400
+  }
+}

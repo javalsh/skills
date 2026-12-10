@@ -1,0 +1,22 @@
+{
+  "and": {
+    "clauses": [
+      {
+        "predefined": {
+          "categoryId": 20,
+          "name": "UU.想干-工作性质",
+          "version": 58,
+          "watchId": "c7d2ff80073d3b0255783a6a7ed80e98"
+        }
+      },
+      {
+        "predefined": {
+          "categoryId": 20,
+          "name": "UU.想干-城市-不带居住地",
+          "version": 4,
+          "watchId": "36766d5cf637b18d9eeae1dee87452ad"
+        }
+      }
+    ]
+  }
+}

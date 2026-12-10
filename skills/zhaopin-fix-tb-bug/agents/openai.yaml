@@ -1,0 +1,4 @@
+interface:
+  display_name: "Fix TB Bug"
+  short_description: "Analyze and fix a bug from a Teambition defect task link or direct clues like a traceId"
+  default_prompt: "Use $zhaopin-fix-tb-bug to analyze and fix a bug. Accept either a Teambition defect task link or direct clues (traceId, interface path, exception stack, page URL); fetch TB details only when a TB link is given, otherwise start from log search by traceId. When needed, cross-check evidence with read-only production database queries ($db-zhaopin) and read-only Apollo config queries ($apollo-config-query); never write data or modify configs. Inspect the current workspace first and prefer matching its local projects, then locate remaining frontend/backend projects and branch, analyze the root cause, and fix the code after user confirmation."

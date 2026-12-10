@@ -1,0 +1,13 @@
+{
+  "range": {
+    "fieldName": "CV_WORK_YEAR_MONTH",
+    "includingLower": true,
+    "includingUpper": true,
+    "lower": {
+      "expression": "{{multiFilterWorkYearLower}}"
+    },
+    "upper": {
+      "expression": "{{multiFilterWorkYearUpper}}"
+    }
+  }
+}

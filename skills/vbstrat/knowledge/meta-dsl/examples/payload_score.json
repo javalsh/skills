@@ -1,0 +1,9 @@
+{
+  "payloadScore": {
+    "fieldName": "HOT_WORD_PAYLOADS",
+    "expression": {
+      "expression": "$request.keyword"
+    },
+    "operator": "and"
+  }
+}

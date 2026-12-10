@@ -1,0 +1,4 @@
+interface:
+  display_name: "Apollo 配置管理"
+  short_description: "查询与修改 Apollo 配置，完整审查待发布差异并安全确认发布"
+  default_prompt: "Use $apollo-config to read, edit, inspect pending changes, and safely publish Apollo namespace configurations."

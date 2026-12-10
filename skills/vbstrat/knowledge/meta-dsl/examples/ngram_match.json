@@ -1,0 +1,8 @@
+{
+  "ngramMatch": {
+    "fieldName": "CV_EXCLUSIVE_KEYWORD_WS",
+    "expression": {
+      "expression": "GetExcludeCompany.eval($request.excludeOrgNames,$qu.org.orgName)"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+start: 0
+rows: 10
+query:
+  foreach:
+    params:
+      field:
+      - CITY
+      - DESCRIPTION
+      value:
+      - 1
+      - china
+      boost:
+      - 10
+      - 5
+    operator: or
+    query:
+      match:
+        '{{field}}':
+          query: '{{value}}'
+          minimum_should_match: 1
+          operator: or
+          boost: '{{boost}}'
+sort:
+- ID: ASC
+select:
+- ID
+- score

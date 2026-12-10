@@ -1,0 +1,13 @@
+start: 0
+rows: 10
+query:
+  match_boolean:
+    TITLE:
+      query: (hello^3 AND world) OR (hello AND china)^10
+    enabled: true
+sort:
+- ID: ASC
+- _score: DESC
+select:
+- ID
+- score

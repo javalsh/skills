@@ -1,0 +1,4 @@
+interface:
+  display_name: "Gen API Doc"
+  short_description: "Generate Confluence wiki API doc from Java Thrift RPC interfaces"
+  default_prompt: "Use $gen-api-doc to analyze a Java Thrift RPC method and generate a Confluence wiki page with its request/response parameter documentation."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "ZTC DB Query"
+  short_description: "Read-only queries against ZTC real databases via the DBServe external API"
+  default_prompt: "Use $ztc-db-query to inspect ZTC databases, tables, columns and indexes, run read-only SELECT queries, pre-validate SQL, search PG logs for slow queries and errors, browse public database catalogs, and check database name collisions via the DBServe API. Never execute write or DDL statements."

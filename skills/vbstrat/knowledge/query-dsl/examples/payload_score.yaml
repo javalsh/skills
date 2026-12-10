@@ -1,0 +1,14 @@
+select:
+  - ID
+  - TITLE_TERMS
+  - score
+start: 0
+rows: 10
+query:
+  payload_score:
+    TITLE_TERMS:
+      query: Hello world
+      function: sum
+      operator: or
+      includeSpanScore: true
+      description: test

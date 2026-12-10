@@ -1,0 +1,41 @@
+{
+  "bool": {
+    "must": {
+      "predefined": {
+        "categoryId": 20,
+        "name": "UU.校园+通用分类-query",
+        "version": 4,
+        "watchId": "fbe3ac6eb8a3f0fae03c2910781d1cfe"
+      }
+    },
+    "should": [
+      {
+        "when": {
+          "condition": {
+            "expression": "GetJsonPathValue.eval($dynamic.rule.query.options,\"should_skillClear\")"
+          },
+          "query": {
+            "boost": {
+              "boostExpression": {
+                "expression": "GetJsonPathValue.eval($dynamic.context.queryDetail,\"should.query.skillClear.score\",0)"
+              },
+              "function": "REPLACE",
+              "query": {
+                "predefined": {
+                  "categoryId": 20,
+                  "name": "UU.【技能明确】",
+                  "version": 6,
+                  "watchId": "503253413fb5f50fefd2adf8b2e474be"
+                }
+              }
+            }
+          },
+          "watchId": "47e4332349bbbe1bfffc14247d47d559"
+        }
+      }
+    ],
+    "minMatchChildQuery": {
+      "expression": "0"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+start: 0
+rows: 10
+query:
+  condition_score:
+    clauses:
+    - name: feature1
+      query:
+        match:
+          TITLE:
+            query: hello
+    - name: feature2
+      query:
+        match:
+          TITLE:
+            query: world
+    - name: feature3
+      query:
+        match:
+          TITLE:
+            query: china
+    hits:
+    - condition:
+      - feature1
+      - feature2
+      score: '500'
+    - condition: feature3
+      score: '400'
+sort:
+- ID: asc
+select:
+- ID
+- TITLE
+- score

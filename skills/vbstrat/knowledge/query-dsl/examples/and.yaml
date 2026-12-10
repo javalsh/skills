@@ -1,0 +1,10 @@
+query:
+  and:
+    clauses:
+    - match:
+        TITLE:
+          query: hello
+        enabled: false
+    - match:
+        TITLE:
+          query: china

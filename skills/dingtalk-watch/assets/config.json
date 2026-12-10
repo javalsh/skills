@@ -1,0 +1,29 @@
+{
+  "corp": {
+    "corp_id": "ding6a3a070a880c01a0",
+    "corp_name": "北京网聘信息技术有限公司"
+  },
+  "dingtalk_watch": {
+    "ledger_node_id": "6LeBq413JAz3DDLgSqBjYGPb8DOnGvpb"
+  },
+  "requirement_group": {
+    "default_members": [
+      {
+        "name": "张钗",
+        "user_id": "8600023226201051"
+      },
+      {
+        "name": "张晓龙",
+        "user_id": "YIF00nYEnclU4P"
+      },
+      {
+        "name": "张萌",
+        "user_id": "8600048807900671"
+      },
+      {
+        "name": "王迪",
+        "user_id": "8600018611510065"
+      }
+    ]
+  }
+}

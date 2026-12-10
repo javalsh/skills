@@ -1,0 +1,14 @@
+start: 0
+rows: 10
+query:
+  function_score:
+    query:
+      match:
+        TITLE: hello world
+    boost: 10
+select:
+- ID
+- TITLE
+- score
+sort:
+- ID: ASC

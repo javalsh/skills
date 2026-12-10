@@ -1,0 +1,5 @@
+{
+  "condition": {
+    "expression": "$dynamic.rule.filter.filterAge.options.filterAge!=null"
+  }
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Repo Wiki Sync"
+  short_description: "GitLab CI/CD 合并后自动同步 Repo Wiki 到文档分支"
+  default_prompt: "Use $repo-wiki-sync to sync the repo wiki after a merge to the master or master-vue3 branch."

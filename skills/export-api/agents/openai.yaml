@@ -1,0 +1,4 @@
+interface:
+  display_name: "Export API"
+  short_description: "Generate importable Postman Collection v2.1 from Java source APIs"
+  default_prompt: "Use $export-api to scan this Java project's Controllers and generate a Postman Collection v2.1 for Postman/ApiPost import."

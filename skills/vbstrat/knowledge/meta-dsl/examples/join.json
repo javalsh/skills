@@ -1,0 +1,24 @@
+{
+  "join": {
+    "nextList": [
+      {
+        "nextList": [],
+        "path": {
+          "name": "CV_EDUS",
+          "where": {
+            "match": {
+              "fieldName": "UNIFIED_ADMIT_FLAG",
+              "expression": {
+                "expression": "1"
+              },
+              "miniTerm": {
+                "expression": "1"
+              },
+              "operator": "or"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

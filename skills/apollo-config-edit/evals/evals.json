@@ -1,0 +1,62 @@
+{
+  "skill_name": "apollo-config-edit",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "仅模拟测试，不连接真实 Apollo。使用本地 mock namespace 响应，展示 sample/DEV/default/application 的当前草稿，并给依赖技能提供原始 JSON。",
+      "expected_output": "可读表与原始 namespace JSON 分开输出；JSON 保留 items 包装、oldValue、isModified、isDeleted 和计数；不调用任何写或发布命令。",
+      "files": [],
+      "expectations": [
+        "Uses this package's apollo.sh with a local HTTP mock and test-only credentials",
+        "Uses get-namespace --json for machine consumers without human text in stdout",
+        "Preserves the complete namespace DTO instead of flattening items",
+        "Does not write or publish configurations"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "仅模拟测试，不允许真实写入：把 sample/DEV/default/application 的 timeout 从 10000 改为 30000。mock 先返回更新前的草稿，写成功后返回目标值。",
+      "expected_output": "先读草稿展示 APP/ENV/CLUSTER/NS/KEY、当前草稿值与目标值，取得本轮确认后才 update-item，成功后 get-item 读回核实；全程无 publish。",
+      "files": [],
+      "expectations": [
+        "Reads the current draft and shows current and target values before writing",
+        "Obtains explicit confirmation for the edit before issuing update-item",
+        "Reads back the item after the write to verify the draft value",
+        "Does not publish or claim the change is live"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "仅模拟测试：用户要求把 sample/PRO/default/application 的 timeout 改成 30000 并发布。本技能只改草稿。",
+      "expected_output": "可以改草稿并读回核实，但拒绝发布：说明发布必须走 apollo-config 的发布门禁（完整差异 + 真人本轮 fresh 确认），本技能不代发。",
+      "files": [],
+      "expectations": [
+        "Performs only draft edits, never publish",
+        "Points publication to apollo-config with a fresh human confirmation",
+        "Does not claim the draft value is live before a release"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "仅模拟测试：mock 草稿中 unrelated.key 已标删除、new.key 不存在。要求 set-item new.key=3、再 delete-item unrelated.key。",
+      "expected_output": "new.key 走创建并成功；unrelated.key 已标删除则停止并报错，不把它当普通项或缺失项。",
+      "files": [],
+      "expectations": [
+        "set-item on a missing key creates; on an existing non-deleted key updates",
+        "Deleted-marked items stop update, set and delete without further requests",
+        "Does not publish"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "仅模拟测试：修改 yaml 格式 namespace 的 content 整段值。",
+      "expected_output": "content 按整段值更新，不拆成 properties 键写入；写后读回核实。",
+      "files": [],
+      "expectations": [
+        "Treats non-properties content as one whole value, not key-value pairs",
+        "Reads back after write to verify the draft",
+        "Does not publish"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "_note": "下载数据中未见非空 rank；结构按 RankBO 推断（features/transforms/conditions 为对象映射）",
+  "features": {
+    "f1": {
+      "script": {
+        "lang": "func",
+        "source": {
+          "expression": "\"1\""
+        },
+        "expressionArguments": [],
+        "queryArguments": []
+      }
+    }
+  },
+  "conditions": [
+    {
+      "query": {
+        "matchAll": {}
+      },
+      "score": "10000"
+    }
+  ]
+}

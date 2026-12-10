@@ -1,0 +1,4 @@
+interface:
+  display_name: "Requirement Group · Product"
+  short_description: "以产品角色建群或监听需求群，初始化事实源、发布并钉住链接、答疑与维护 PRD"
+  default_prompt: "Use $req-group-product to create or join the requested DingTalk requirement group as the product role, initialize its fact source, and handle incoming @-mentions."

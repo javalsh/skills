@@ -1,0 +1,19 @@
+{
+  "credential_files": {
+    "wiki": "~/.zhaopin/credential",
+    "gitlab_token": "~/.zhaopin/gitlab_token",
+    "cmdb_token": "~/.zhaopin/cmdbToken",
+    "apollo_apikey": "~/.zhaopin/apolloApikey",
+    "apollo_portal_token": "~/.zhaopin/apollo_portal_token",
+    "apollo_secret": "~/.zhaopin/apollo_secret",
+    "db_api_key": "~/.zhaopin/api_key",
+    "db_api_key_alt": "~/.zhaopin/dbApiKey",
+    "dbserve_api_key": "~/.zhaopin/dbserve_api_key"
+  },
+  "req_group_backend": {
+    "branch_pattern": "feature/dev/<yyyyMMdd>_<需求英文>",
+    "mr_target_branch": "pre",
+    "repowiki_branch": "doc",
+    "code_env": "preDocker"
+  }
+}

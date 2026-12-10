@@ -1,0 +1,4 @@
+interface:
+  display_name: "Locate API Source"
+  short_description: "Locate ZPFE API project/entry for a URL and trace backend calls"
+  default_prompt: "Use $locate-api-source to locate the API project, entries directory, and GraphQL encapsulation for this backend request URL, and trace which backend interfaces it calls. Queries hit GitLab remote by default (master branch; --branch pre available); pass --workspace only to query a local workspace. For a backend internal URL (e.g. http://crm-highpin-recruit.zpidc.com/recruit/recruitOrder/listOrderPhase), run lookup.py with --reverse to find which frontend API project calls it and give the frontend pre and production URLs."

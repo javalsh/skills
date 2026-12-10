@@ -1,0 +1,134 @@
+{
+  "locate_api_source": {
+    "version": 1,
+    "gitlab_base": "https://gitlab.dev.zhaopin.com",
+    "note": "ZPFE API 工程注册表。lookup.py 在本地工作区扫描结果之上使用本表兜底（主要用于 --remote 模式定位 GitLab 地址）。pattern 取值：common-graphql-http / api-functions / shared-const-axios / mixed-env-axios / server-actions / core-graphql / proxy / skeleton。",
+    "projects": [
+      {
+        "dir": "rd6-api",
+        "gitlab": "RD/rd6-api",
+        "name": "nodeapi-b-rd6-api",
+        "root": "/api/",
+        "hosts": {
+          "local": "rd66.zhaopin.com",
+          "qa": "rd6-dev.zhaopin.com",
+          "pre": "rd6-pre.zhaopin.com",
+          "production": "rd6.zhaopin.com"
+        },
+        "branches": [
+          "master",
+          "pre"
+        ],
+        "pattern": "common-graphql-http",
+        "base_url_env": "bapi"
+      },
+      {
+        "dir": "node-b-wxmp-api",
+        "gitlab": "b-mobile/node-b-wxmp-api",
+        "name": "nodeapi-b-wxmp-api",
+        "root": "/api/wxmp/",
+        "hosts": {
+          "local": "rd5-local.zhaopin.com",
+          "qa": "rd5-dev.zhaopin.com",
+          "pre": "rd5-pre.zhaopin.com",
+          "production": "rd5.zhaopin.com"
+        },
+        "branches": [
+          "master",
+          "pre"
+        ],
+        "pattern": "api-functions",
+        "base_url_env": null
+      },
+      {
+        "dir": "nodeapi-b-rd5-highpin",
+        "gitlab": "BMSonsite/nodeapi-b-rd5-highpin",
+        "name": "nodeapi-b-rd5-highpin",
+        "root": "/api/highpin/",
+        "hosts": {
+          "local": "rd5-local.zhaopin.com",
+          "qa": "rd5-dev.zhaopin.com",
+          "pre": "rd5-pre.zhaopin.com",
+          "production": "rd5.zhaopin.com"
+        },
+        "branches": [
+          "master",
+          "pre"
+        ],
+        "pattern": "api-functions",
+        "base_url_env": null
+      },
+      {
+        "dir": "cliveapi",
+        "gitlab": "liang.shan/cliveapi",
+        "name": "nodeapi-camy-online-cliveapi",
+        "root": "/api/",
+        "hosts": {
+          "local": "clive-local.zhaopin.com",
+          "qa": "clive-dev.zhaopin.com",
+          "pre": "clive-pre.zhaopin.com",
+          "production": "clive.zhaopin.com"
+        },
+        "branches": [
+          "master",
+          "pre-release"
+        ],
+        "pattern": "shared-const-axios",
+        "base_url_env": null
+      },
+      {
+        "dir": "nodeapi-c-zhibo-operationapi",
+        "gitlab": "camx/nodeapi-c-zhibo-operationapi",
+        "name": "nodeapi-c-zhibo-operationapi",
+        "root": "/operation/api/",
+        "hosts": {
+          "local": "zhibo-local.zhaopin.com",
+          "qa": "zhibo-dev.zhaopin.com",
+          "pre": "zhibo-pre.zhaopin.com",
+          "production": "zhibo.zhaopin.com"
+        },
+        "branches": [
+          "master"
+        ],
+        "pattern": "shared-const-axios",
+        "base_url_env": null
+      },
+      {
+        "dir": "nodeapi-cam-pcweb-home",
+        "gitlab": "Cam/nodeapi-cam-pcweb-home",
+        "name": "nodeapi-cam-pcweb-home",
+        "root": "/api/",
+        "hosts": {
+          "local": "xiaoyuan-local.zhaopin.com",
+          "qa": "xiaoyuan-dev.zhaopin.com",
+          "pre": "xiaoyuan-pre.zhaopin.com",
+          "production": "xiaoyuan.zhaopin.com"
+        },
+        "branches": [
+          "master",
+          "pre"
+        ],
+        "pattern": "mixed-env-axios",
+        "base_url_env": null
+      },
+      {
+        "dir": "nodeapi-campus-sxhs-api",
+        "gitlab": "lian.duan/sxhs-debug-api",
+        "name": "nodeapi-campus-sxhs-api",
+        "root": "/api/",
+        "hosts": {
+          "local": "sxhs-local.zhaopin.com",
+          "qa": "sxhs-dev.zhaopin.com",
+          "pre": "sxhs-pre.zhaopin.com",
+          "production": "sxhs.zhaopin.com"
+        },
+        "branches": [
+          "main"
+        ],
+        "pattern": "proxy",
+        "base_url_env": null
+      }
+    ],
+    "default_branch": "master"
+  }
+}

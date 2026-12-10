@@ -1,0 +1,10 @@
+{
+  "spanNear": {
+    "fieldName": "CV_JOB_NAME_LAST",
+    "expression": {
+      "expression": "{{keyword}}"
+    },
+    "inOrder": true,
+    "slop": 0
+  }
+}

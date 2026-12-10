@@ -1,0 +1,12 @@
+query:
+  foreach:
+    query:
+      range:
+        FIELD_1:
+          lang: func
+          gt: get('{{range_list}}',0)
+          lt: get('{{range_list}}',1)
+    params:
+      range_list:
+      - 123,456
+    operator: and

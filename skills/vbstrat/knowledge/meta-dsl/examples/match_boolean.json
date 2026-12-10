@@ -1,0 +1,10 @@
+{
+  "_note": "下载数据中未见；结构按 MatchBooleanQueryBO 推断（matchBoolean，fieldName+expression）",
+  "matchBoolean": {
+    "fieldName": "JD_FLAG",
+    "expression": {
+      "expression": "$qu.flag"
+    },
+    "operator": "and"
+  }
+}

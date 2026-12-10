@@ -1,0 +1,22 @@
+{
+  "foreach": {
+    "operator": "or",
+    "params": [
+      {
+        "name": "org_label",
+        "expression": {
+          "expression": "$request.orgLabels"
+        }
+      }
+    ],
+    "query": {
+      "match": {
+        "fieldName": "CV_ORG_RANK_TAGS",
+        "expression": {
+          "expression": "{{org_label}}"
+        },
+        "operator": "and"
+      }
+    }
+  }
+}

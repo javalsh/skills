@@ -1,0 +1,10 @@
+{
+  "fe_deploy": {
+    "branch_env_map": {
+      "pre": "pre",
+      "pre-vue3": "pre",
+      "master": "prod",
+      "master-vue3": "prod"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+select:
+  - ID
+  - TITLE_TERMS
+  - score
+start: 0
+rows: 10
+query:
+  payload_boost:
+    TITLE_TERMS:
+      query: Hello^100 world^10
+      function: sum
+      calculate: mul
+      operator: or
+      description: test

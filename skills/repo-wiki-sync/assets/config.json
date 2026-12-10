@@ -1,0 +1,11 @@
+{
+  "repo_wiki_sync": {
+    "branch_map": {
+      "master": "master-doc",
+      "main": "master-doc",
+      "master-vue3": "master-vue3-doc"
+    },
+    "wiki_language": "zh",
+    "wiki_dir": ".qoder/repowiki"
+  }
+}

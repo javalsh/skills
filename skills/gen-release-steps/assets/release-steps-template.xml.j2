@@ -1,0 +1,219 @@
+{# 公共定义：操作列状态宏配色；值单元格宏（长值截断预览 + expand 折叠全文） #}
+{% set action_colours = {'新增': 'Blue', '修改': 'Yellow', '推测修改': 'Yellow', '已存在': 'Green', '删除': 'Grey', '清理候选': 'Grey'} %}
+{% macro value_cell(v) %}{% set text = v | default('', true) | trim %}{% if not text %}—{% else %}{% set one = text | collapse_ws %}{% if one | length > 80 %}<code>{{ one[:80] }}…</code> <ac:structured-macro ac:name="expand" ac:schema-version="1" ac:macro-id="{{ macro_id() }}"><ac:parameter ac:name="title">完整值</ac:parameter><ac:rich-text-body><code>{{ text | nl2br }}</code></ac:rich-text-body></ac:structured-macro>{% else %}<code>{{ one }}</code>{% endif %}{% endif %}{% endmacro %}
+{% macro exec_th() %}<tr><th>步骤</th><th>操作类型</th><th>资源名称</th><th>负责人</th><th>是否完成</th><th>附加信息</th></tr>{% endmacro %}
+{# 人员渲染：wiki 上必须是 @提及（ac:link + ri:user）而不是纯文本，否则没头像也不会通知；
+   无 userkey（同名歧义未定夺、wiki 无此账号、凭证缺失）时退回纯文本姓名，多人以空格分隔 #}
+{% macro mention(person) %}{% if person is mapping %}{% if person.userkey | default('', true) | trim %}<ac:link><ri:user ri:userkey="{{ person.userkey | trim }}" /></ac:link>{% else %}{{ person.name | default('', true) | trim }}{% endif %}{% elif person %}{{ person | trim }}{% endif %}{% endmacro %}
+{% macro mention_one(value) %}{% if value %}{{ mention(value) }}{% endif %}{% endmacro %}
+{% macro mention_many(values) %}{% for item in values | default([], true) %}{% if not loop.first %} {% endif %}{{ mention(item) }}{% endfor %}{% endmacro %}
+{# 上线通知表的「已通知」勾选框；task-id 接顶部上线最终状态的 1/2/3 往后编，页面内唯一即可 #}
+{% macro notice_task(task_id) %}<ac:task-list><ac:task><ac:task-id>{{ task_id }}</ac:task-id><ac:task-status>incomplete</ac:task-status><ac:task-body>&nbsp;</ac:task-body></ac:task></ac:task-list>{% endmacro %}
+{% set all_projects = projects | map(attribute='service') | list if projects is defined else [] %}
+{# requirement 段（requirement_fill.py 从 TB 任务写入）同时驱动「一、需求说明」与「二、上线通知」 #}
+{% set req = requirement | default({}, true) %}
+
+{# ⓪ 上线最终状态 #}
+<p>上线最终状态：</p>
+<ac:task-list>
+<ac:task>
+<ac:task-id>1</ac:task-id>
+<ac:task-status>incomplete</ac:task-status>
+<ac:task-body>成功</ac:task-body>
+</ac:task>
+<ac:task>
+<ac:task-id>2</ac:task-id>
+<ac:task-status>incomplete</ac:task-status>
+<ac:task-body>取消</ac:task-body>
+</ac:task>
+<ac:task>
+<ac:task-id>3</ac:task-id>
+<ac:task-status>incomplete</ac:task-status>
+<ac:task-body>回滚</ac:task-body>
+</ac:task>
+</ac:task-list>
+
+{# ① 需求说明：requirement 段有值则填，缺省保持留空骨架；需求文档的链接文字用任务标题 #}
+<h1>一、需求说明</h1>
+<table>
+    <tbody>
+        <tr><td><strong>需求文档</strong></td><td>{% if req.doc_url | default('', true) | trim %}<a href="{{ req.doc_url | trim }}">{{ req.content | default('', true) | trim or req.doc_url | trim }}</a>{% endif %}</td></tr>
+        <tr><td><strong>价值</strong></td><td>{{ req.value | default('', true) | trim }}</td></tr>
+        <tr><td><strong>上线内容</strong></td><td>{{ req.content | default('', true) | trim }}</td></tr>
+        <tr><td><strong>上线日期</strong></td><td>{{ req.release_date | default('', true) | trim }}</td></tr>
+        <tr><td><strong>研发负责人</strong></td><td>{{ mention_one(req.dev_owner) }}</td></tr>
+        <tr><td><strong>研发</strong></td><td>{{ mention_many(req.developers) }}</td></tr>
+        <tr><td><strong>测试</strong></td><td>{{ mention_many(req.testers) }}</td></tr>
+        <tr><td><strong>产品</strong></td><td>{{ mention_one(req.product_owner) }}</td></tr>
+    </tbody>
+</table>
+
+{# ② 上线通知：产品经理与测试直接复用第一章同一份 requirement 数据（@提及），
+   钉钉群与末行留空由上线负责人按需填 #}
+<h1>二、上线通知</h1>
+<p>请研发负责人组织临时会议，和业务方、产品、测试一起确定需要通知的范围。下面表格中的项目，请按需修改，只留下需要通知的即可。</p>
+<table>
+    <tbody>
+        <tr><td>产品经理</td><td>{{ mention_one(req.product_owner) }}</td><td>钉钉群</td><td>{{ notice_task(4) }}</td></tr>
+        <tr><td>测试</td><td>{{ mention_many(req.testers) }}</td><td>钉钉群</td><td>{{ notice_task(5) }}</td></tr>
+        <tr><td></td><td></td><td></td><td></td></tr>
+    </tbody>
+</table>
+
+{# ③ 上线步骤：数据库变更每服务一个 code 宏（内容只含 DDL，格式锚定 wiki pageId=508364057——原团队参考页，按本项目补充）、apollo 按服务分表（七列，默认值=default_value、修改值=target_value），执行表收尾 #}
+<h1>三、上线步骤</h1>
+<p>如果有额外的上线注意事项，可以在这里写清楚。研发负责人需要和各方确认上线方案！</p>
+<p>如果是服务上线，需要在附加信息中写清楚上线的tag。</p>
+{% for step in steps %}
+{% if step.type == 'manual' %}
+<p><strong>{{ step.title }}</strong></p>
+{% if step.content | default('', true) | trim %}
+<p>{{ step.content | nl2br }}</p>
+{% else %}
+<p style="color: #707070;">（内容由上线负责人补充）</p>
+{% endif %}
+{% endif %}
+{% if step.type == 'sql' %}
+{# 每服务一个 code 宏、单个 CDATA 装该服务全部 DDL（改表 ALTER + 新表 CREATE TABLE + 末尾集中索引）；
+   不再以 .sql 文件名作小节标题与 code 宏 title（本轮已改为 Entity 反查 + PRE 库核对，不扫描 .sql）。
+   content 为空是降级形态（PRE 库查不到或表不在清单里），渲染灰字占位而非空宏。 #}
+{% for service in step.services %}
+{% if service.content | default('', true) | trim %}
+<ac:structured-macro ac:name="code" ac:schema-version="1" ac:macro-id="{{ macro_id() }}"><ac:parameter ac:name="language">sql</ac:parameter><ac:plain-text-body><![CDATA[{{ service.content | cdata }}]]></ac:plain-text-body></ac:structured-macro>
+{% else %}
+<p style="color: #707070;">（结构未从 PRE 库取到，由上线负责人补充）</p>
+{% endif %}
+{% endfor %}
+{% endif %}
+{% if step.type == 'config' %}
+<p><strong>apollo配置</strong></p>
+{% for service in step.services %}
+{% set checked_envs = namespace(values=[]) %}
+{% for it in service['items'] %}
+{% if it.checked_env | default('', true) | trim and it.checked_env not in checked_envs.values %}
+{% set checked_envs.values = checked_envs.values + [it.checked_env] %}
+{% endif %}
+{% endfor %}
+<p><strong>服务：{{ service.name }}</strong>（{{ service['items'] | length }} 项{% if checked_envs.values %}，已核对：{{ checked_envs.values | join('、') }}{% endif %}）</p>
+<table>
+    <tbody>
+        <tr><th>操作</th><th>namespace</th><th>key</th><th>说明</th><th>默认值</th><th>修改值</th><th>备注</th></tr>
+{% for item in service['items'] %}
+        <tr><td><ac:structured-macro ac:name="status" ac:schema-version="1" ac:macro-id="{{ macro_id() }}"><ac:parameter ac:name="title">{{ item.action }}</ac:parameter><ac:parameter ac:name="colour">{{ action_colours.get(item.action, 'Grey') }}</ac:parameter></ac:structured-macro></td><td>{{ item.namespace }}</td><td><code>{{ item.key }}</code></td><td>{{ item.desc | default('', true) | trim or '—' }}</td><td>{{ value_cell(item.default_value) }}</td><td>{{ value_cell(item.target_value) }}</td><td>{% set cur = item.current_value | default('', true) | trim %}{% set tgt = item.target_value | default('', true) | trim %}{% set rm = namespace(n=0) %}{% if item.action == '清理候选' %}<span style="color: #707070;">代码已不再引用，平台是否下线待确认</span>{% set rm.n = 1 %}{% endif %}{% if item.action == '推测修改' %}{% if rm.n %}<br />{% endif %}<span style="color: #707070;">代码引用变化，平台值可能需调整</span>{% set rm.n = 1 %}{% endif %}{% if item.namespace_source | default('inferred', true) == 'platform' %}{% if cur and tgt == cur %}{% if rm.n %}<br />{% endif %}<span style="color: #707070;">修改值取自 PRE 平台真值，生产环境需核对</span>{% set rm.n = 1 %}{% endif %}{% else %}{% if rm.n %}<br />{% endif %}{% if item.default_value | default('', true) | trim %}代码有默认值，平台无需配置{% elif item.action == '新增' %}代码新增，平台未创建；namespace 取自代码类注解{% else %}namespace 推断，平台未命中{% endif %}{% set rm.n = 1 %}{% if item.note | default('', true) | trim %}<br /><span style="color: #707070;">{{ item.note }}</span>{% endif %}{% endif %}{% if item.change_evidence | default('', true) | trim %}{% if rm.n %}<br />{% endif %}<span style="color: #707070;">变更依据：<code>{{ item.change_evidence | collapse_ws }}</code></span>{% endif %}</td></tr>
+{% endfor %}
+    </tbody>
+</table>
+{% endfor %}
+{% endif %}
+{% if step.type == 'dependency' %}
+<ac:structured-macro ac:name="note" ac:schema-version="1" ac:macro-id="{{ macro_id() }}"><ac:rich-text-body>
+<p>以下上游依赖需在本服务代码上线前完成发布</p>
+</ac:rich-text-body></ac:structured-macro>
+<table>
+    <tbody>
+        <tr><th>归属项目</th><th>groupId</th><th>artifactId</th><th>旧版本</th><th>新版本</th></tr>
+{% for dep in step.deps %}
+        <tr><td>{{ dep.service | default('', true) or '—' }}</td><td>{{ dep.group_id | default('', true) or '—' }}</td><td>{{ dep.artifact_id }}</td><td>{{ dep.old | default('', true) or '（新增）' }}</td><td>{{ dep.new | default('', true) or '—' }}</td></tr>
+{% endfor %}
+    </tbody>
+</table>
+{% endif %}
+{% if step.type == 'xxljob' %}
+<p><strong>定时任务配置</strong></p>
+{% if step.jobs | selectattr('executor_register') | list %}
+<ac:structured-macro ac:name="warning" ac:schema-version="1" ac:macro-id="{{ macro_id() }}"><ac:parameter ac:name="title">首次接入 XXL-JOB</ac:parameter><ac:rich-text-body>
+<p>执行器需先在调度平台完成注册：{{ step.jobs | map(attribute='app_name') | unique | join('、') }}</p>
+</ac:rich-text-body></ac:structured-macro>
+{% endif %}
+{% set job_checked_envs = namespace(values=[]) %}
+{% for j in step.jobs %}
+{% if j.checked_env | default('', true) | trim and j.checked_env not in job_checked_envs.values %}
+{% set job_checked_envs.values = job_checked_envs.values + [j.checked_env] %}
+{% endif %}
+{% endfor %}
+<p><strong>服务：{{ step.jobs | map(attribute='service') | unique | join('、') }}</strong>（{{ step.jobs | length }} 项{% if job_checked_envs.values %}，已核对：{{ job_checked_envs.values | join('、') }}{% endif %}）</p>
+<table>
+    <tbody>
+        <tr><th>归属项目</th><th>任务名</th><th>用途</th><th>执行器名称</th><th>调度周期（cron）</th></tr>
+{% for job in step.jobs %}
+        <tr><td>{{ job.service | default('', true) or '—' }}</td><td>{{ job.handler }}</td><td>{{ job.desc | default('', true) | trim or '—' }}</td><td>{{ job.executor_name | default('', true) or job.app_name }}</td><td>{{ job.cron | default('', true) | trim or '待确认' }}</td></tr>
+{% endfor %}
+    </tbody>
+</table>
+{% endif %}
+{% endfor %}
+{# 执行表：按数据存在性生成行，负责人/是否完成/附加信息留空由上线时填写 #}
+{% set n = namespace(i=0) %}
+{% set sql_step = steps | selectattr('type', 'equalto', 'sql') | list %}
+{% set config_step = steps | selectattr('type', 'equalto', 'config') | list %}
+{% set job_step = steps | selectattr('type', 'equalto', 'xxljob') | list %}
+<table>
+    <tbody>
+        {{ exec_th() }}
+        <tr><td>{% set n.i = n.i + 1 %}{{ n.i }}</td><td>上线项目</td><td>{{ all_projects | join('、') }}</td><td></td><td></td><td></td></tr>
+{% if sql_step %}
+{# 数据库变更的服务名是 app_id，执行表要显示归属项目名（projects[].service），与配置段同一套映射 #}
+{% set db_names = namespace(values=[]) %}
+{% for svc in sql_step[0].services %}
+{% set matched = namespace(hit=false) %}
+{% for p in projects %}
+{% if p.app_id == svc.name %}{% set matched.hit = true %}{% if p.service not in db_names.values %}{% set db_names.values = db_names.values + [p.service] %}{% endif %}{% endif %}
+{% endfor %}
+{% if not matched.hit and svc.name not in db_names.values %}{% set db_names.values = db_names.values + [svc.name] %}{% endif %}
+{% endfor %}
+        <tr><td>{% set n.i = n.i + 1 %}{{ n.i }}</td><td>申请执行sql</td><td>{{ db_names.values | join('、') }}</td><td></td><td></td><td></td></tr>
+{% endif %}
+{% if config_step %}
+{% set cfg_names = namespace(values=[]) %}
+{% for svc in config_step[0].services %}
+{% set matched = namespace(hit=false) %}
+{% for p in projects %}
+{% if p.app_id == svc.name %}{% set matched.hit = true %}{% if p.service not in cfg_names.values %}{% set cfg_names.values = cfg_names.values + [p.service] %}{% endif %}{% endif %}
+{% endfor %}
+{% if not matched.hit and svc.name not in cfg_names.values %}{% set cfg_names.values = cfg_names.values + [svc.name] %}{% endif %}
+{% endfor %}
+        <tr><td>{% set n.i = n.i + 1 %}{{ n.i }}</td><td>配置apollo</td><td>{{ cfg_names.values | join('、') }}</td><td></td><td></td><td></td></tr>
+{% endif %}
+{% if job_step %}
+        <tr><td>{% set n.i = n.i + 1 %}{{ n.i }}</td><td>配置xxl-job</td><td>{{ job_step[0].jobs | map(attribute='service') | unique | join('、') }}</td><td></td><td></td><td></td></tr>
+{% endif %}
+        <tr><td>{% set n.i = n.i + 1 %}{{ n.i }}</td><td>发布应用</td><td>{{ all_projects | join('、') }}</td><td></td><td></td><td></td></tr>
+        <tr><td>{% set n.i = n.i + 1 %}{{ n.i }}</td><td>前端发布</td><td></td><td></td><td></td><td></td></tr>
+    </tbody>
+</table>
+
+{# ④ 回滚步骤：每项目一行 #}
+<h1>四、回滚步骤</h1>
+<p>如果有额外的回滚注意事项，需要在这里写清楚。回滚方案必须确保可以实施！</p>
+<p>如果是服务上线，需要在附加信息中写清楚回滚的tag。</p>
+<table>
+    <tbody>
+        {{ exec_th() }}
+{% for p in projects %}
+        <tr><td>{{ loop.index }}</td><td>回滚</td><td>{{ p.service }}</td><td></td><td></td><td>回滚至版本：线上版本</td></tr>
+{% endfor %}
+    </tbody>
+</table>
+
+{# ⑤ 可用性保障方案：每项目一行（后端服务日志 | 部署app_name | 空 | 堆叠链接）；末列按 log4j2 部署 app_name
+   自动拼 kibana discover 深链与 grafana 各环境深链（站点、看板 UID、环境名均取自 team_profile），取不到则灰字占位待人工补 #}
+<h1>五、可用性保障方案</h1>
+<table>
+    <tbody>
+{% for p in projects %}
+{% set app = p.deploy_app_name | default('', true) | trim %}
+{% set kibana = profile.observability.kibana_base_url ~ "#/discover?_g=()&amp;_a=(columns:!(_source),index:" ~ profile.observability.log_index_prefix ~ app ~ ",interval:auto,query:(language:lucene,query:''),sort:!('@timestamp',desc))" %}
+{% set gtail = "&amp;var-app_name=" ~ app ~ "&amp;orgId=1&amp;var-pod_name=All&amp;var-pod_ip=All&amp;var-node=All&amp;var-areaType=All&amp;var-node_ip=All" %}
+{% set gpre = profile.observability.grafana_base_url ~ "/d/" ~ profile.observability.grafana_dashboard_uid ~ "/" ~ profile.observability.grafana_dashboard_slug ~ "?var-environment=" %}
+{% set glinks = [] %}{% for e in profile.observability.grafana_environments %}{% set _ = glinks.append(gpre ~ e ~ gtail) %}{% endfor %}
+        <tr><td>后端服务日志</td><td>{{ app }}</td><td></td><td>{% if app %}日志<br /><a href="{{ kibana | safe }}">{{ kibana | safe }}</a><br /><br />grafana<br />{% for url in glinks %}<a href="{{ url | safe }}">{{ url | safe }}</a>{% if not loop.last %}<br />{% endif %}{% endfor %}{% else %}<span style="color: #707070;">（未从 log4j2.xml 识别到部署 app_name，请手工填写日志与 grafana 链接）</span>{% endif %}</td></tr>
+{% endfor %}
+        <tr><td></td><td></td><td></td><td></td></tr>
+    </tbody>
+</table>
+
+{# ⑥ bug或异常分析报告 #}
+<h1>六、bug或异常分析报告</h1>
+{# 本章恒为空：codecheck（轻量代码审视）已整体移除——预留字段却无任何来源，
+   等于永久空章节，只会让人以为漏跑了某一步。章节标题保留以维持团队标准六章节
+   结构，内容由上线负责人按需补充。 #}

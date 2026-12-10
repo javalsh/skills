@@ -1,0 +1,14 @@
+{
+  "clauses": [
+    {
+      "stringQuery": {
+        "fieldName": "ID"
+      }
+    },
+    {
+      "stringQuery": {
+        "fieldName": "score"
+      }
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "credential_files": {
+    "wiki": "~/.zhaopin/credential",
+    "gitlab_token": "~/.zhaopin/gitlab_token",
+    "cmdb_token": "~/.zhaopin/cmdbToken",
+    "apollo_apikey": "~/.zhaopin/apolloApikey",
+    "apollo_portal_token": "~/.zhaopin/apollo_portal_token",
+    "apollo_secret": "~/.zhaopin/apollo_secret",
+    "db_api_key": "~/.zhaopin/api_key",
+    "db_api_key_alt": "~/.zhaopin/dbApiKey",
+    "dbserve_api_key": "~/.zhaopin/dbserve_api_key"
+  },
+  "fix_tb_bug": {
+    "kibana_goto": {
+      "jobhunt-hero": "https://team-public.dev.zhaopin.com/goto/b06f43fe932cf541b05da5f91ada696a"
+    }
+  },
+  "urls": {
+    "wiki": "https://wiki.zhaopin.com",
+    "gitlab_dev": "https://gitlab.dev.zhaopin.com",
+    "gitlab_prod": "https://gitlab.zhaopin.com",
+    "dbserve": "https://dbserve.dev.zhaopin.com",
+    "apollo_portal": "http://z-apollo-portal.zpidc.com",
+    "apollo_dev": "https://apollo.dev.zhaopin.com",
+    "apollo_pre": "https://apollo-pre.dev.zhaopin.com",
+    "apollo_configservice_pre": "http://z-apollo-configservice-pre.zpidc.com",
+    "es_prod": "http://ops-zhaopin-elk.zpidc.com",
+    "es_qa": "http://ops-zhaopin-elk-qa.zpidc.com",
+    "metricelk": "http://ops-zhaopin-metricelk.zpidc.com",
+    "zflow_cmdb_user_info": "https://zflow.dev.zhaopin.com/api/v1/cmdb/user-info",
+    "kibana_guider": "http://192.168.2.1/kg/guide",
+    "apikey_portal": "https://apikey.dev.zhaopin.com",
+    "sso": "https://zpsso.zhaopin.com/",
+    "sso_login": "https://zpsso.zhaopin.com/login",
+    "sso_jump": "https://zsg.zhaopin.com/nextJump.html",
+    "teambition_task_prefix": "https://www.teambition.com/task/",
+    "xxljob_pre": "https://xxljob-admin-pre.zhaopin.com",
+    "kibana_team": "https://team-public.dev.zhaopin.com/app/kibana",
+    "grafana": "https://grafana.zhaopin.com"
+  }
+}

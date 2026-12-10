@@ -1,0 +1,14 @@
+select:
+  - ID
+  - DESCRIPTION
+  - score
+start: 0
+rows: 10
+query:
+  span_near:
+    DESCRIPTION:
+      query: China world
+      in_order: true
+      slop: 10
+sort:
+  - ID: DESC

@@ -1,0 +1,10 @@
+{
+  "export_api": {
+    "projects": {
+      "java-a-jobhunt-hero": {
+        "domain": "http://a-jobhunt-hero.zpidc.com",
+        "requestPath": "/jobhunthero"
+      }
+    }
+  }
+}

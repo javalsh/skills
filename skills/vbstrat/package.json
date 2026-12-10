@@ -1,0 +1,11 @@
+{
+  "name": "vbstrat",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": { "vbstrat": "./bin/vbstrat.js" },
+  "dependencies": {
+    "commander": "^12.1.0",
+    "yaml": "^2.5.0"
+  }
+}

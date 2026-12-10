@@ -1,0 +1,551 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "release-data.schema.json",
+  "title": "release_data.json 上线步骤数据结构",
+  "description": "gen-release-steps skill 中 release_data.json 的权威结构定义。collect_diff.py 产出、AI 补充、render.py 校验均以本文件为准；新增步骤类型时只需在此增加类型定义并在模板中增加渲染分支。",
+  "type": "object",
+  "required": ["title", "projects", "steps"],
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "文档标题，如：53.3 上线步骤"
+    },
+    "projects": {
+      "type": "array",
+      "minItems": 1,
+      "description": "本次上线涵盖的项目列表（一次运行只处理一个工程，恒为一项；数组结构保留以便未来扩展多工程）；执行表与回滚表的资源名称来自 service",
+      "items": { "$ref": "#/definitions/projectItem" }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "description": "上线步骤列表，数组顺序即文档条目顺序；order 必须从 1 开始连续递增",
+      "items": { "$ref": "#/definitions/step" }
+    },
+    "requirement": { "$ref": "#/definitions/requirement" },
+    "checks": { "$ref": "#/definitions/checks" }
+  },
+  "definitions": {
+    "wikiPerson": {
+      "type": "object",
+      "description": "wiki 上的人员，渲染为 @提及（ac:link + ri:user）而非纯文本；也容忍手写 JSON 时直接给姓名字符串（此时只能渲染为文本）",
+      "required": ["name"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "中文姓名，由 requirement_fill.py 调钉钉通讯录从 TB 人员 ID 解析得到"
+        },
+        "userkey": {
+          "type": "string",
+          "description": "Confluence userKey，由 wiki_user.py 按姓名查 wiki 得到；渲染 @提及 的必需字段。缺失（同名歧义未定夺、wiki 无此账号、凭证缺失）时退回纯文本姓名"
+        },
+        "username": {
+          "type": "string",
+          "description": "Confluence 账号名（如 zhangchai.example），供追溯与人工核对同名歧义，不参与渲染"
+        }
+      }
+    },
+    "personOrText": {
+      "oneOf": [
+        { "$ref": "#/definitions/wikiPerson" },
+        { "type": "string" }
+      ]
+    },
+    "requirement": {
+      "type": "object",
+      "description": "「一、需求说明」表数据，由 requirement_fill.py 从 Teambition 任务写入；整个对象或单个字段缺省时对应单元格留空，由上线负责人在 wiki 补充",
+      "properties": {
+        "doc_url": {
+          "type": "string",
+          "description": "需求文档链接，取 Teambition 任务 URL（https://www.teambition.com/task/<taskId>）"
+        },
+        "value": {
+          "type": "string",
+          "description": "需求价值；TB 侧无稳定字段来源，由 AI/用户手工填写"
+        },
+        "content": {
+          "type": "string",
+          "description": "上线内容，取 TB 任务标题；同时用作需求文档链接的显示文字"
+        },
+        "release_date": {
+          "type": "string",
+          "description": "上线日期；由上线负责人确认填写，不取 TB 截止时间（后者是需求截止日，与实际上线日常不一致）"
+        },
+        "dev_owner": {
+          "$ref": "#/definitions/personOrText",
+          "description": "研发负责人；TB 侧无稳定字段来源，由 AI/用户手工填写"
+        },
+        "developers": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/personOrText" },
+          "description": "研发人员列表，取 TB 子任务执行人（去重保序）经钉钉通讯录解析；测试性质子任务的执行人不计入"
+        },
+        "testers": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/personOrText" },
+          "description": "测试人员列表，取 TB「测试 owner」人员字段（lookup 类型自带姓名，无需解析）"
+        },
+        "product_owner": {
+          "$ref": "#/definitions/personOrText",
+          "description": "产品经理，取 TB 任务执行者（executorId）经钉钉通讯录解析"
+        },
+        "task_id": {
+          "type": "string",
+          "description": "来源 TB 任务 ID（追溯用，不参与渲染）"
+        }
+      }
+    },
+    "projectItem": {
+      "type": "object",
+      "description": "单个上线项目（仓库）",
+      "required": ["service", "app_id"],
+      "properties": {
+        "service": {
+          "type": "string",
+          "minLength": 1,
+          "description": "项目（部署）名，如 java-a-jobhunt-hero；执行表/回滚表的资源名称"
+        },
+        "app_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Apollo appId，如 a-jobhunt-hero；与 config 步骤 services[].name 对应"
+        },
+        "deploy_app_name": {
+          "type": "string",
+          "description": "部署 app_name（log4j2.xml logPath 末段），如 java-a-jobhunt-hero；可用性保障章节据此拼 kibana index 与 grafana var-app_name，取不到为空串"
+        },
+        "source_branch": { "type": "string", "description": "需求分支（追溯用，不参与渲染）" },
+        "target_branch": { "type": "string", "description": "目标分支，如 release/26.08 或 origin/master（追溯用）" }
+      }
+    },
+    "step": {
+      "type": "object",
+      "description": "单个上线步骤条目",
+      "required": ["order", "type", "title"],
+      "properties": {
+        "order": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "条目序号，从 1 开始连续递增，与数组位置一致"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["manual", "sql", "config", "dependency", "xxljob", "fixed"],
+          "description": "步骤类型：manual=手动准备项，sql=数据库脚本，config=Apollo 配置，dependency=上游依赖，xxljob=定时任务，fixed=固定项（代码上线）"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "条目标题，如：阿波罗配置"
+        },
+        "content": {
+          "type": "string",
+          "description": "manual 条目的说明内容，可为空字符串"
+        },
+        "source": {
+          "type": "string",
+          "enum": ["user", "diff"],
+          "description": "条目来源：user=用户确认，diff=差异提取"
+        },
+        "services": {
+          "type": "array",
+          "minItems": 1,
+          "description": "按服务分组的条目列表（多服务结构为多工程聚合预留）：sql 步骤是 dbService（每服务一段规范化 DDL 文本 + 表级核对明细），config 步骤是 configService（每服务一张配置表）；items 的具体形态由下面 oneOf 的各分支约束"
+        },
+        "deps": {
+          "type": "array",
+          "minItems": 1,
+          "description": "dependency 步骤的上游依赖变更列表",
+          "items": { "$ref": "#/definitions/depItem" }
+        },
+        "jobs": {
+          "type": "array",
+          "minItems": 1,
+          "description": "xxljob 步骤的定时任务列表",
+          "items": { "$ref": "#/definitions/jobItem" }
+        }
+      },
+      "oneOf": [
+        {
+          "properties": { "type": { "const": "manual" } },
+          "required": ["content"]
+        },
+        {
+          "properties": {
+            "type": { "const": "sql" },
+            "services": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/definitions/dbService" }
+            }
+          },
+          "required": ["services"]
+        },
+        {
+          "properties": {
+            "type": { "const": "config" },
+            "services": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/definitions/configService" }
+            }
+          },
+          "required": ["services"]
+        },
+        {
+          "properties": { "type": { "const": "dependency" } },
+          "required": ["deps"]
+        },
+        {
+          "properties": { "type": { "const": "xxljob" } },
+          "required": ["jobs"]
+        },
+        {
+          "properties": { "type": { "const": "fixed" } }
+        }
+      ]
+    },
+    "dbService": {
+      "type": "object",
+      "description": "单个服务的数据库变更小节：content 是渲染进 code 宏的规范化 DDL 文本，tables 是结构化核对明细（不渲染，供 report.py 点名缺口与重跑幂等）",
+      "required": ["name", "tables"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "服务名（与 projects[].app_id 对应），如 a-jobhunt-hero"
+        },
+        "content": {
+          "type": "string",
+          "description": "规范化 DDL 文本，由 db_schema_check.py 经 DBServe 查 PRE 库元数据反查后生成；允许为空——PRE 库查不到或表不在清单里时留空并渲染灰字占位，交上线负责人补充，故 MUST NOT 加 minLength"
+        },
+        "tables": {
+          "type": "array",
+          "description": "本服务涉及的表（collect_diff.py 从 Entity 反查出骨架，db_schema_check.py 补 PRE 库权威结构）；可为空数组表示只有服务壳",
+          "items": { "$ref": "#/definitions/dbTable" }
+        }
+      }
+    },
+    "dbTable": {
+      "type": "object",
+      "description": "一张表的核对结果。resolved=false 是唯一的缺口标记（表在逐个数据源对应库的 tables 清单中都查不到），MUST NOT 另设平行的缺口数组",
+      "required": ["table", "change_type", "columns"],
+      "properties": {
+        "table": {
+          "type": "string",
+          "minLength": 1,
+          "description": "表名，取 @Table(name=) 并剥掉 schema 前缀"
+        },
+        "schema": {
+          "type": "string",
+          "description": "PG schema，@Table(name=) 无前缀时为 public"
+        },
+        "change_type": {
+          "type": "string",
+          "enum": ["新增表", "改表新增列"],
+          "description": "新增表=diff 里新增的 Entity 文件，输出 CREATE TABLE 全列；改表新增列=既有 Entity 新增了 @Column 字段，只输出本次新增列的 ALTER，且 MUST NOT 生成索引 DDL（PRE 库无法区分索引是否本次新增，区分需比对生产库）"
+        },
+        "source_entity": {
+          "type": "string",
+          "description": "来源 Entity 的全限定类名，供人工回溯"
+        },
+        "comment": {
+          "type": "string",
+          "description": "表注释，取自 PRE 库的 table_comment（实测类 Javadoc 与库中表注释不一致，故以库为准）"
+        },
+        "checked_env": {
+          "type": "string",
+          "description": "已核对的环境，固定 PRE（与 Apollo/XXL-JOB 一致：生成上线文档时 DDL 已在 PRE 执行完毕，PRE 是上线前真实终态；QA 库混有其他需求的未上线变更，不作为比对基线）；沿用 configItem/jobItem 的条目级字符串约定，未核对该表时缺省。MUST NOT 渲染为描述行，仅供 report.py 点名"
+        },
+        "resolved": {
+          "type": "boolean",
+          "description": "该表是否在 PRE 库（DBServe）的 tables 清单中查到；false 即不生成 DDL、不拿变更前结构充终态"
+        },
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "description": "列明细；新增表取 PRE 库全量并按库里的列序，改表只含本次新增列",
+          "items": { "$ref": "#/definitions/dbColumn" }
+        },
+        "indexes": {
+          "type": "array",
+          "description": "索引明细，仅新增表取自 PRE 库全量（已排除 is_primary 主键索引）；改表恒为空",
+          "items": { "$ref": "#/definitions/dbIndex" }
+        }
+      }
+    },
+    "dbColumn": {
+      "type": "object",
+      "description": "一列的核对结果。pg_type 为空且 resolved=false 表示 PRE 库（DBServe）describe 结果里查不到该列的类型或长度——此时 MUST NOT 按 Java 类型猜一个 PG 类型（这段 SQL 要拿到生产执行，character varying(255) 与实际 (256) 之差就是生产事故），该列不生成、由 report.py 点名",
+      "required": ["name", "resolved"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "列名，取 @Column(name=)，无注解时按 JPA 隐式命名策略驼峰转下划线"
+        },
+        "java_type": {
+          "type": "string",
+          "description": "Entity 字段声明的 Java 类型，仅供人工回溯，MUST NOT 用于推断 PG 类型"
+        },
+        "comment": {
+          "type": "string",
+          "description": "列注释：PRE 库的 column_comment 优先，库里没有则回退 Entity 字段 Javadoc 首行"
+        },
+        "primary_key": {
+          "type": "boolean",
+          "description": "是否主键列，取自 PRE 库索引元数据的 is_primary"
+        },
+        "pg_type": {
+          "type": "string",
+          "description": "PG 规范类型名，取自 PRE 库列元数据的 data_type 并还原长度/精度，如 character varying(256)、timestamp without time zone、jsonb；空串表示查不到"
+        },
+        "nullable": {
+          "type": "boolean",
+          "description": "是否可空（PRE 库列元数据 is_nullable != NO 时为 true）"
+        },
+        "column_default": {
+          "type": "string",
+          "description": "列默认值原文，如 0、nextval('demo_id_seq'::regclass)；空串表示无默认值"
+        },
+        "declared_order": {
+          "type": "integer",
+          "description": "该列在 Entity 中的声明序（1 起）；COMMENT ON COLUMN 按此序输出（锚定参考页），库里多出的列无此字段、排在最后"
+        },
+        "resolved": {
+          "type": "boolean",
+          "description": "该列是否已从 PRE 库（DBServe）取到类型；false 即缺口"
+        }
+      }
+    },
+    "dbIndex": {
+      "type": "object",
+      "description": "一条索引的核对结果。定义由 PRE 库的 IndexInfo 按 index_name 归并合成：index_definition 是该列在索引里的表达式（不是整条 DDL），index_method 给出 USING 子句、index_predicate 给出部分索引的 WHERE，三者都不丢；再经归一化（注入 IF NOT EXISTS、剥 schema 前缀、剥默认 USING btree）。建在「类型查不到的列」上的索引标 resolved=false 且不输出（CREATE TABLE 里没这列，执行必然失败）",
+      "required": ["name", "resolved"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "索引名；is_primary 主键索引（及 *_pkey）已在生成阶段排除，不会出现在这里"
+        },
+        "definition": {
+          "type": "string",
+          "description": "归一化后的 CREATE INDEX IF NOT EXISTS 语句；resolved=false 时为空串"
+        },
+        "resolved": {
+          "type": "boolean",
+          "description": "该索引是否可输出；false 即缺口"
+        }
+      }
+    },
+    "configService": {
+      "type": "object",
+      "description": "单个服务的 Apollo 配置小节",
+      "required": ["name", "items"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "服务名（Apollo app.id），如 a-jobhunt-hero"
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "description": "该服务下的配置项列表",
+          "items": { "$ref": "#/definitions/configItem" }
+        }
+      }
+    },
+    "configItem": {
+      "type": "object",
+      "description": "单个 Apollo 配置项",
+      "required": ["namespace", "key", "action"],
+      "properties": {
+        "namespace": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Apollo namespace，如 application、url"
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "description": "配置 key，如 resume.parse.url"
+        },
+        "action": {
+          "type": "string",
+          "enum": ["新增", "修改", "删除", "推测修改", "已存在", "清理候选"],
+          "description": "配置变更动作：推测修改=代码引用变化推断平台值可能调整；已存在=平台核对发现无需新增；清理候选=代码已不再引用，待确认是否下线"
+        },
+        "namespace_source": {
+          "type": "string",
+          "enum": ["inferred", "platform"],
+          "description": "namespace 归属来源：inferred=代码推断（未经平台核实），platform=平台核对命中"
+        },
+        "default_value": {
+          "type": "string",
+          "description": "代码中的默认值（注解或配置文件），可为空"
+        },
+        "current_value": {
+          "type": "string",
+          "description": "平台当前生效值（apollo_check.py 核对后填写），可为空"
+        },
+        "target_value": {
+          "type": "string",
+          "description": "上线后平台应配置的值（渲染为「修改值」列）；自动基线为代码默认值，apollo_check.py 命中平台后覆盖为 PRE 真值（仅当原值为空或等于 default_value），AI/用户可再核定改写；PRE 与生产常不一致（域名、测试白名单、预发参数），需逐项核对，可为空"
+        },
+        "change_evidence": {
+          "type": "string",
+          "description": "变更依据：推测修改为旧/新引用行对照，清理候选为被删除的引用行"
+        },
+        "checked_env": {
+          "type": "string",
+          "description": "已核对的平台环境（固定为 PRE），未核对则缺省"
+        },
+        "note": {
+          "type": "string",
+          "description": "补充备注（平台核对结论、待人工确认项等）"
+        },
+        "desc": {
+          "type": "string",
+          "description": "配置用途说明（渲染为「说明」列）；由 collect_diff.py 取 @Value 上方 Javadoc/行注释的首行正文自动填充，无注释时为空并由 AI 结合代码补写"
+        }
+      }
+    },
+    "depItem": {
+      "type": "object",
+      "description": "单个上游依赖变更",
+      "required": ["artifact_id", "service"],
+      "properties": {
+        "service": {
+          "type": "string",
+          "minLength": 1,
+          "description": "归属项目名（projects[].service）"
+        },
+        "group_id": {
+          "type": "string",
+          "description": "依赖 groupId，如 com.zhaopin"
+        },
+        "artifact_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "依赖 artifactId（以 -api 结尾的上游服务包）"
+        },
+        "old": {
+          "type": "string",
+          "description": "旧版本；新引入依赖时为空"
+        },
+        "new": {
+          "type": "string",
+          "description": "新版本"
+        }
+      }
+    },
+    "jobItem": {
+      "type": "object",
+      "description": "单个 XXL-JOB 定时任务",
+      "required": ["handler", "class", "app_name", "cron", "service"],
+      "properties": {
+        "service": {
+          "type": "string",
+          "minLength": 1,
+          "description": "归属项目名（projects[].service）"
+        },
+        "handler": {
+          "type": "string",
+          "minLength": 1,
+          "description": "@JobHandler 注解中的任务名"
+        },
+        "class": {
+          "type": "string",
+          "minLength": 1,
+          "description": "任务所在类全名"
+        },
+        "app_name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "执行器 app-name（zhaopin.xxljob.app-name 配置）"
+        },
+        "cron": {
+          "type": "string",
+          "description": "调度周期（cron 表达式）；代码中不存在，由 xxljob_check.py 从 PRE 调度平台拉取存量任务的 jobCron 自动补全；平台未命中（新任务或 handler 未匹配）时保留空字符串，由上线负责人在 wiki 页面补充"
+        },
+        "desc": {
+          "type": "string",
+          "description": "任务用途说明（渲染为「用途」列）；由 collect_diff.py 取 @JobHandler 上方类 Javadoc 首行自动填充，无注释时为空并由 AI 结合代码补写"
+        },
+        "executor_name": {
+          "type": "string",
+          "description": "执行器中文名称（渲染为「执行器名称」列）；由 xxljob_check.py 从 PRE 调度平台 /jobinfo 执行器下拉框按 app_name 反查得到，平台未注册时缺省并回退渲染 app_name"
+        },
+        "executor_register": {
+          "type": "boolean",
+          "description": "执行器是否需在调度平台注册（工程首次接入调度时为 true）"
+        },
+        "checked_env": {
+          "type": "string",
+          "description": "已核对的平台环境（固定为 PRE），未核对则缺省；模板据此在服务行渲染「已核对：PRE」"
+        }
+      }
+    },
+    "checks": {
+      "type": "object",
+      "description": "各步骤的核对结果与降级原因，由脚本机器写入、仅供 report.py 汇总为控制台执行总揽，不参与渲染、不进 wiki 页面。某个键缺失表示该步骤未留下核对记录（本段引入前的旧数据文件根本没它），不等于未执行：report.py 会结合数据本身的痕迹（配置项的 namespace_source=platform 与 current_value、定时任务的 cron、requirement 的 TB 来源字段）交叉判断，避免与已填充统计自相矛盾",
+      "properties": {
+        "collect": { "$ref": "#/definitions/checkResult" },
+        "db": { "$ref": "#/definitions/checkResult" },
+        "apollo": { "$ref": "#/definitions/checkResult" },
+        "xxljob": { "$ref": "#/definitions/checkResult" },
+        "requirement": { "$ref": "#/definitions/checkResult" },
+        "publish": { "$ref": "#/definitions/checkResult" }
+      },
+      "additionalProperties": false
+    },
+    "checkResult": {
+      "type": "object",
+      "required": ["status"],
+      "description": "单个步骤的执行结果。status 取值：ok=全部成功；partial=部分条目降级或未命中；skipped=整体降级、未产生效果；not_run=按流程未执行（如未提供父页面 ID 而未发布）；created/updated=发布新建或更新已有页面；skipped_exists=同名页面已存在且未加 --update",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["ok", "partial", "skipped", "not_run", "created", "updated", "skipped_exists"]
+        },
+        "reasons": {
+          "type": "array",
+          "description": "机器可读的降级/未命中原因枚举，report.py 据此给出补救动作。枚举值与 report.REASONS 的键集合严格相等（由 scripts/test_report.py 的守卫用例钉死，漏改任一侧即变红）。collect：dirty_worktree（工作区有未提交改动，未纳入差异分析）、fetch_failed（git fetch origin 失败，只能用本地已有的远端引用，差异可能缺少他人已推送的提交）；db：no_db_config（源分支读不到 PRE 数据库配置或配置里没有 PG 数据源）、tool_missing（找不到 ztc-db-query 的 dbserve.py）、db_not_authorized（库名不在 DBServe 授权库列表中，或同名库无法唯一定位）、auth_failed（DBServe 认证失败：API Key 缺失/失效或 SSO 会话过期）、table_not_found（表在逐个数据源对应库的 tables 清单中都查不到）、column_type_unresolved（某列在 describe 结果里取不到类型或长度）；apollo：auth_required（PRE 启用访问密钥且未提供 apollo_secret）、unreachable（平台或 DBServe 网络不可达）、http_error（非 200/401 响应）、scope_limited（用 --app-id 限定范围，其余服务的配置项本次未核对）；xxljob：no_credential、bad_credential、sso_failed、executor_unregistered、handler_not_found；requirement：no_tb_link、dws_unavailable、dws_not_logged_in、dws_resolve_failed、wiki_unavailable、wiki_name_not_found、wiki_name_ambiguous、no_wiki_flag；publish：no_parent_id（未运行 publish.py）、page_exists（同名页面已存在且未加 --update）、publish_failed（发布请求失败）",
+          "items": {
+            "type": "string",
+            "enum": [
+              "dirty_worktree", "fetch_failed",
+              "no_db_config", "tool_missing", "db_not_authorized",
+              "unreachable", "auth_failed",
+              "table_not_found", "column_type_unresolved",
+              "auth_required", "http_error", "scope_limited",
+              "no_credential", "bad_credential", "sso_failed",
+              "executor_unregistered", "handler_not_found",
+              "no_tb_link", "dws_unavailable", "dws_not_logged_in",
+              "dws_resolve_failed", "wiki_unavailable", "wiki_name_not_found",
+              "wiki_name_ambiguous", "no_wiki_flag",
+              "no_parent_id", "page_exists", "publish_failed"
+            ]
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "description": "人类可读告警原文，与脚本 stderr 输出一致，report.py 直接引用不再加工",
+          "items": { "type": "string" }
+        },
+        "stats": {
+          "type": "object",
+          "description": "该步骤的计数结果，键随步骤而异：collect 用 files/tables/configs/deps/jobs（变更文件数、数据库变更表数与三类准备项计数）；db 用 tables/resolved/filled/kept_existing/indexes（待核对表数、已核对表数、回填 DDL 的服务数、保留已定稿内容的服务数、输出的索引条数）；apollo 用 matched/total（平台命中项数/配置项总数）；xxljob 用 filled/kept_existing/not_found；requirement 用 filled/blank（已填字段数/留空字段数）与 mention/text_only（@提及人数/退为纯文本人数）。具体空缺字段由 report.py 从数据本身静态分析，不在此重复存储",
+          "additionalProperties": { "type": "integer" }
+        },
+        "url": {
+          "type": "string",
+          "description": "publish 专用：新建、更新或已存在页面的完整 URL"
+        }
+      }
+    }
+  }
+}

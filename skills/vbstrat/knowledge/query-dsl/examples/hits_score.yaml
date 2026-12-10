@@ -1,0 +1,46 @@
+select:
+  - ID
+  - TITLE
+  - score
+start: 0
+rows: 10
+query:
+  hits_score:
+    clauses:
+      - match:
+          TITLE: v1
+      - range:
+          NUMBER:
+            gte: 11
+            lte: 12
+      - nested:
+          path: TITLE
+          query:
+            match:
+              CONTENT: java
+          score_mode: avg
+      - and:
+          clauses:
+            - match:
+                TITLE: hello
+            - match:
+                TITLE: china
+      - span_near:
+          TITLE:
+            query: China world
+            in_order: true
+            slop: 10
+    hits:
+      - hit: [1, 2, 3, 4]
+        score: 90000
+      - hit: 1, 3, 4, 5
+        score: 80000
+      - hit: 1, 2, 5
+        score: 70000
+      - hit: [2, 3, 4]
+        score: 60000
+      - hit: 1
+        score: 50000
+    def: 1
+sort:
+  - ID: DESC

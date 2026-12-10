@@ -1,0 +1,15 @@
+{
+  "clauses": [
+    {
+      "scoreSort": {
+        "asc": false
+      }
+    },
+    {
+      "fieldSort": {
+        "fieldName": "HOT_CLICK",
+        "asc": false
+      }
+    }
+  ]
+}

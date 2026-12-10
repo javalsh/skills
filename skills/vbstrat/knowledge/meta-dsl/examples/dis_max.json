@@ -1,0 +1,24 @@
+{
+  "disMax": {
+    "clauses": [
+      {
+        "knn": {
+          "fieldName": "CV_VECTOR_EXP1_V2",
+          "query": {
+            "expression": "$qu.searchVectorForB.vectors"
+          },
+          "topK": 400
+        }
+      },
+      {
+        "knn": {
+          "fieldName": "CV_VECTOR_EXP2_V2",
+          "query": {
+            "expression": "$qu.searchVectorForB.vectors"
+          },
+          "topK": 400
+        }
+      }
+    ]
+  }
+}

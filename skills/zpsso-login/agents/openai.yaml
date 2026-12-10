@@ -1,0 +1,4 @@
+interface:
+  display_name: "ZPSSO Login"
+  short_description: "Log in through Zhaopin ZPSSO/OTP for agent-browser automation via ensure-login.sh"
+  default_prompt: "Use $zpsso-login when agent-browser is redirected to the Zhaopin ZPSSO login wall. Log in only through scripts/ensure-login.sh and never read or print the credential file."

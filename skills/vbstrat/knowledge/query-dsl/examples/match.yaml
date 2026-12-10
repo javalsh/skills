@@ -1,0 +1,13 @@
+select:
+  - ID
+  - TITLE
+  - score
+start: 0
+rows: 10
+query:
+  match:
+    TITLE:
+      query: Hello bank
+      operator: or
+sort:
+  - ID: DESC

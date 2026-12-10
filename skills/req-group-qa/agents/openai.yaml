@@ -1,0 +1,4 @@
+interface:
+  display_name: "Requirement Group · QA"
+  short_description: "以测试角色监听需求群：写测试范围与风险、开发提测后按 15 维原子标准生成用例或解析 XMind、执行接口与业务功能测试、出缺陷与测试报告"
+  default_prompt: "Use $req-group-qa to join this DingTalk requirement group as the QA role from this test workspace and handle incoming @-mentions."

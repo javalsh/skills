@@ -1,0 +1,19 @@
+{
+  "spanScore": {
+    "fieldName": "CV_JOB_NAME_LAST",
+    "expression": {
+      "expression": "{{word}}"
+    },
+    "ranges": [
+      "0",
+      "1,5"
+    ],
+    "scores": [
+      3000,
+      2000,
+      2000
+    ],
+    "slop": 10,
+    "def": 3000
+  }
+}

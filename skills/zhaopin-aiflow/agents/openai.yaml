@@ -1,0 +1,4 @@
+interface:
+  display_name: "AIFLOW"
+  short_description: "Use AIFLOW context routing and project detection"
+  default_prompt: "Use $zhaopin-aiflow to detect whether the target is initialized, initialize missing .aiflow context, route L3/L2/L1/L0 reads, choose the development paradigm, and manage task-tracked context updates."

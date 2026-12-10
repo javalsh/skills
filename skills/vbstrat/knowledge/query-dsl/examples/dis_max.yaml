@@ -1,0 +1,7 @@
+query:
+  dis_max:
+    clauses:
+    - match:
+        TITLE: hello^100
+    - match:
+        DESCRIPTION: hello^10

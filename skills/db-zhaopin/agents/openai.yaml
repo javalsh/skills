@@ -1,0 +1,4 @@
+interface:
+  display_name: "DB Zhaopin"
+  short_description: "Read-only queries against Zhaopin production databases via dbserve"
+  default_prompt: "Use $db-zhaopin to search database names, inspect table schemas, and run read-only SELECT queries against Zhaopin production databases via dbserve. Never execute write or DDL statements."

@@ -1,0 +1,7 @@
+query:
+  reverse:
+    CV_PREFERREDS.JOB_LEVEL3_NAME_WS:
+      query: 外卖 骑手
+      sow: true
+      index_term_count_field: CV_PREFERREDS.JOB_LEVEL3_NAME_WS_COUNT
+      type: contain
